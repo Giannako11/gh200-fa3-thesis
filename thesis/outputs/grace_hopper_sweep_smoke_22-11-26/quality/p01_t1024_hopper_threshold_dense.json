@@ -1,0 +1,30 @@
+{
+  "token_ids": [
+    1249,
+    8253,
+    279,
+    12687
+  ],
+  "step_s": [
+    0.11913949600000001,
+    0.058103850000000005,
+    0.058368044,
+    0.056646113000000005
+  ],
+  "ttft_s": 0.11913949600000001,
+  "transition_s": 1.4432e-05,
+  "restore_s": 3.4464e-05,
+  "decode_median_s": 0.058103850000000005,
+  "request_s": 0.29230639900000005,
+  "baseline_bytes": 65563413504,
+  "decode_start_bytes": 65832890880,
+  "prefill_peak_bytes": 66045242368,
+  "decode_peak_bytes": 65835822080,
+  "peak_bytes": 66045242368,
+  "decode_nll": 0.0827472135424614,
+  "decode_match": 1.0,
+  "mode": "hopper_threshold_dense",
+  "context": 1024,
+  "source_id": "6725d7a9bb02136c067d822d",
+  "context_sha256": "2645d3456389b66a3425ceec777da71daca2dafd928d7c6d763b6bbb9bc58462"
+}

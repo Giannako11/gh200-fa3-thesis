@@ -1,0 +1,22 @@
+{
+  "first_s": 0.0005664040000000001,
+  "warm_s": [
+    0.00028397000000000003,
+    0.00028365000000000004
+  ],
+  "diagnostic_s": {
+    "to_grace": 3.4721e-05,
+    "packing": 0.000143425,
+    "compute": 7.7952e-05,
+    "materialize": 1.6384e-05,
+    "to_hopper": 5.0624e-05
+  },
+  "n": 64,
+  "a": 10,
+  "b": 10,
+  "format": "csr_both",
+  "device": "grace",
+  "block": 0,
+  "seed": 711,
+  "worker_wall_s": 1.5009030729997903
+}

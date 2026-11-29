@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "smoke_override": false,
+  "delta_nll_mean_ci95": {
+    "1024": [
+      -0.00043546703333655995,
+      -0.0018428387159171204,
+      0.0008546636207029225
+    ],
+    "8192": [
+      0.00031567830592393875,
+      -0.0019670637751308577,
+      0.0025914851110428586
+    ]
+  },
+  "margin": 0.05,
+  "scope": "decode consistency against the unmodified model's greedy continuation, not task accuracy"
+}

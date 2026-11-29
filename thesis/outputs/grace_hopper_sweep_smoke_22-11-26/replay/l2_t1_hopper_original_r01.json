@@ -1,0 +1,17 @@
+{
+  "first_s": 0.000143585,
+  "warm_s": [
+    0.000129409,
+    0.00012688100000000002
+  ],
+  "diagnostic_s": {
+    "packing": 1.1520000000000002e-05,
+    "compute": 0.000127937
+  },
+  "layer": 2,
+  "rows": 1,
+  "mode": "hopper_original",
+  "block": 0,
+  "context_sha256": "25342504b0a576c7e3f291f3768ce075f2ca4af140bad55b8226fc9e6bd43b24",
+  "threshold_fraction": 0.8071108460426331
+}

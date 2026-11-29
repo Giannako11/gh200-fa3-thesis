@@ -1,0 +1,20 @@
+{
+  "first_s": 0.036783417000000006,
+  "warm_s": [
+    6.88e-05,
+    4.9536e-05
+  ],
+  "diagnostic_s": {
+    "packing": 8.224000000000001e-06,
+    "compute": 9.017600000000001e-05,
+    "materialize": 7.552000000000001e-06
+  },
+  "n": 64,
+  "a": 20,
+  "b": 100,
+  "format": "dense",
+  "device": "hopper",
+  "block": 0,
+  "seed": 711,
+  "worker_wall_s": 1.56220713397488
+}
