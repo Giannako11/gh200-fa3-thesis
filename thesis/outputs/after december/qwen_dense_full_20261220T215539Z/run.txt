@@ -1,0 +1,465 @@
+Starting allocator build
+allocator build exit code 0
+Starting kernel build
+kernel build exit code 0
+Starting capture
+Loading local Qwen: /local/ggiannak/models/huggingface/models--Qwen--Qwen2.5-32B-Instruct/snapshots/5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd
+
+Loading checkpoint shards:   0%|          | 0/17 [00:00<?, ?it/s]
+Loading checkpoint shards:   6%|▌         | 1/17 [00:00<00:05,  2.73it/s]
+Loading checkpoint shards:  12%|█▏        | 2/17 [00:00<00:05,  2.70it/s]
+Loading checkpoint shards:  18%|█▊        | 3/17 [00:01<00:05,  2.70it/s]
+Loading checkpoint shards:  24%|██▎       | 4/17 [00:01<00:04,  2.69it/s]
+Loading checkpoint shards:  29%|██▉       | 5/17 [00:01<00:04,  2.69it/s]
+Loading checkpoint shards:  35%|███▌      | 6/17 [00:02<00:04,  2.69it/s]
+Loading checkpoint shards:  41%|████      | 7/17 [00:02<00:03,  2.70it/s]
+Loading checkpoint shards:  47%|████▋     | 8/17 [00:02<00:03,  2.70it/s]
+Loading checkpoint shards:  53%|█████▎    | 9/17 [00:03<00:02,  2.70it/s]
+Loading checkpoint shards:  59%|█████▉    | 10/17 [00:03<00:02,  2.70it/s]
+Loading checkpoint shards:  65%|██████▍   | 11/17 [00:04<00:02,  2.71it/s]
+Loading checkpoint shards:  71%|███████   | 12/17 [00:04<00:01,  2.71it/s]
+Loading checkpoint shards:  76%|███████▋  | 13/17 [00:04<00:01,  2.71it/s]
+Loading checkpoint shards:  82%|████████▏ | 14/17 [00:05<00:01,  2.71it/s]
+Loading checkpoint shards:  88%|████████▊ | 15/17 [00:05<00:00,  2.71it/s]
+Loading checkpoint shards:  94%|█████████▍| 16/17 [00:05<00:00,  2.71it/s]
+Loading checkpoint shards: 100%|██████████| 17/17 [00:06<00:00,  2.90it/s]
+Loading checkpoint shards: 100%|██████████| 17/17 [00:06<00:00,  2.74it/s]
+Capturing 16384 0
+Capturing 16384 1
+Capturing 16384 2
+Capturing 16384 3
+Capturing 16384 4
+Capturing 32768 0
+Capturing 32768 1
+Capturing 32768 2
+Capturing 32768 3
+Capturing 32768 4
+Capturing 65536 0
+Capturing 65536 1
+Capturing 65536 2
+Capturing 65536 3
+Capturing 65536 4
+capture exit code 0
+Starting replay
+Run 1: tokens=16384 prompt=0 Grace=0%
+1 16384 0 0 regular 0.18451 ms
+1 16384 0 0 tma_serial 0.12366 ms
+1 16384 0 0 tma_pipeline 0.1641 ms
+Run 1: tokens=16384 prompt=0 Grace=100%
+grace_alloc ptr=0xe3379ada0000 bytes=67108864 pages=1024 live=67174399
+grace_free ptr=0xe3379ada0000 bytes=67108864 live=0
+1 16384 0 100 regular 1.32965 ms
+1 16384 0 100 tma_serial 1.47736 ms
+1 16384 0 100 tma_pipeline 1.4009 ms
+Run 1: tokens=16384 prompt=1 Grace=0%
+1 16384 1 0 regular 0.18667 ms
+1 16384 1 0 tma_serial 0.1295 ms
+1 16384 1 0 tma_pipeline 0.16554 ms
+Run 1: tokens=16384 prompt=1 Grace=100%
+grace_alloc ptr=0xe3379ada0000 bytes=67108864 pages=1024 live=67174399
+grace_free ptr=0xe3379ada0000 bytes=67108864 live=0
+1 16384 1 100 tma_serial 1.66069 ms
+1 16384 1 100 tma_pipeline 1.6383 ms
+1 16384 1 100 regular 1.49941 ms
+Run 1: tokens=16384 prompt=2 Grace=100%
+grace_alloc ptr=0xe3379ada0000 bytes=67108864 pages=1024 live=67174399
+grace_free ptr=0xe3379ada0000 bytes=67108864 live=0
+1 16384 2 100 regular 1.33371 ms
+1 16384 2 100 tma_serial 1.48074 ms
+1 16384 2 100 tma_pipeline 1.40578 ms
+Run 1: tokens=16384 prompt=2 Grace=0%
+1 16384 2 0 tma_serial 0.12411 ms
+1 16384 2 0 regular 0.1816 ms
+1 16384 2 0 tma_pipeline 0.16526 ms
+Run 1: tokens=16384 prompt=3 Grace=0%
+1 16384 3 0 tma_pipeline 0.16518 ms
+1 16384 3 0 tma_serial 0.12906 ms
+1 16384 3 0 regular 0.18632 ms
+Run 1: tokens=16384 prompt=3 Grace=100%
+grace_alloc ptr=0xe3379ada0000 bytes=67108864 pages=1024 live=67174399
+grace_free ptr=0xe3379ada0000 bytes=67108864 live=0
+1 16384 3 100 tma_pipeline 1.6224 ms
+1 16384 3 100 tma_serial 1.65901 ms
+1 16384 3 100 regular 1.49117 ms
+Run 1: tokens=16384 prompt=4 Grace=100%
+grace_alloc ptr=0xe3379ada0000 bytes=67108864 pages=1024 live=67174399
+grace_free ptr=0xe3379ada0000 bytes=67108864 live=0
+1 16384 4 100 tma_pipeline 1.40299 ms
+1 16384 4 100 tma_serial 1.47227 ms
+1 16384 4 100 regular 1.33347 ms
+Run 1: tokens=16384 prompt=4 Grace=0%
+1 16384 4 0 regular 0.18117 ms
+1 16384 4 0 tma_pipeline 0.16496 ms
+1 16384 4 0 tma_serial 0.12458 ms
+Run 1: tokens=32768 prompt=0 Grace=100%
+grace_alloc ptr=0xe33796da0000 bytes=134217728 pages=2048 live=134283263
+grace_free ptr=0xe33796da0000 bytes=134217728 live=0
+1 32768 0 100 regular 2.86949 ms
+1 32768 0 100 tma_serial 3.1955 ms
+1 32768 0 100 tma_pipeline 3.06184 ms
+Run 1: tokens=32768 prompt=0 Grace=0%
+1 32768 0 0 regular 0.35032 ms
+1 32768 0 0 tma_pipeline 0.292 ms
+1 32768 0 0 tma_serial 0.25285 ms
+Run 1: tokens=32768 prompt=1 Grace=100%
+grace_alloc ptr=0xe33796da0000 bytes=134217728 pages=2048 live=134283263
+grace_free ptr=0xe33796da0000 bytes=134217728 live=0
+1 32768 1 100 tma_pipeline 2.87547 ms
+1 32768 1 100 regular 2.75136 ms
+1 32768 1 100 tma_serial 3.06389 ms
+Run 1: tokens=32768 prompt=1 Grace=0%
+1 32768 1 0 regular 0.35234 ms
+1 32768 1 0 tma_serial 0.2512 ms
+1 32768 1 0 tma_pipeline 0.29131 ms
+Run 1: tokens=32768 prompt=2 Grace=0%
+1 32768 2 0 tma_pipeline 0.29155 ms
+1 32768 2 0 tma_serial 0.25032 ms
+1 32768 2 0 regular 0.34968 ms
+Run 1: tokens=32768 prompt=2 Grace=100%
+grace_alloc ptr=0xe33796da0000 bytes=134217728 pages=2048 live=134283263
+grace_free ptr=0xe33796da0000 bytes=134217728 live=0
+1 32768 2 100 tma_pipeline 3.09862 ms
+1 32768 2 100 regular 2.8797 ms
+1 32768 2 100 tma_serial 3.21874 ms
+Run 1: tokens=32768 prompt=3 Grace=100%
+grace_alloc ptr=0xe33796da0000 bytes=134217728 pages=2048 live=134283263
+grace_free ptr=0xe33796da0000 bytes=134217728 live=0
+1 32768 3 100 regular 2.89704 ms
+1 32768 3 100 tma_pipeline 3.10176 ms
+1 32768 3 100 tma_serial 3.21474 ms
+Run 1: tokens=32768 prompt=3 Grace=0%
+1 32768 3 0 tma_pipeline 0.29226 ms
+1 32768 3 0 tma_serial 0.2516 ms
+1 32768 3 0 regular 0.35094 ms
+Run 1: tokens=32768 prompt=4 Grace=0%
+1 32768 4 0 tma_pipeline 0.2921 ms
+1 32768 4 0 regular 0.35064 ms
+1 32768 4 0 tma_serial 0.25104 ms
+Run 1: tokens=32768 prompt=4 Grace=100%
+grace_alloc ptr=0xe33796da0000 bytes=134217728 pages=2048 live=134283263
+grace_free ptr=0xe33796da0000 bytes=134217728 live=0
+1 32768 4 100 regular 2.8728 ms
+1 32768 4 100 tma_serial 3.20395 ms
+1 32768 4 100 tma_pipeline 3.08234 ms
+Run 1: tokens=65536 prompt=0 Grace=0%
+1 65536 0 0 tma_serial 0.46493 ms
+1 65536 0 0 tma_pipeline 0.54674 ms
+1 65536 0 0 regular 0.66229 ms
+Run 1: tokens=65536 prompt=0 Grace=100%
+grace_alloc ptr=0xe3378eda0000 bytes=268435456 pages=4096 live=268500991
+grace_free ptr=0xe3378eda0000 bytes=268435456 live=0
+1 65536 0 100 tma_pipeline 6.10755 ms
+1 65536 0 100 regular 5.69978 ms
+1 65536 0 100 tma_serial 6.3013 ms
+Run 1: tokens=65536 prompt=1 Grace=100%
+grace_alloc ptr=0xe3378eda0000 bytes=268435456 pages=4096 live=268500991
+grace_free ptr=0xe3378eda0000 bytes=268435456 live=0
+1 65536 1 100 tma_pipeline 6.06357 ms
+1 65536 1 100 tma_serial 6.2853 ms
+1 65536 1 100 regular 5.68147 ms
+Run 1: tokens=65536 prompt=1 Grace=0%
+1 65536 1 0 tma_pipeline 0.54955 ms
+1 65536 1 0 regular 0.66486 ms
+1 65536 1 0 tma_serial 0.46438 ms
+Run 1: tokens=65536 prompt=2 Grace=0%
+1 65536 2 0 regular 0.66368 ms
+1 65536 2 0 tma_serial 0.46325 ms
+1 65536 2 0 tma_pipeline 0.54686 ms
+Run 1: tokens=65536 prompt=2 Grace=100%
+grace_alloc ptr=0xe3378eda0000 bytes=268435456 pages=4096 live=268500991
+grace_free ptr=0xe3378eda0000 bytes=268435456 live=0
+1 65536 2 100 tma_serial 6.2819 ms
+1 65536 2 100 tma_pipeline 6.06546 ms
+1 65536 2 100 regular 5.69366 ms
+Run 1: tokens=65536 prompt=3 Grace=0%
+1 65536 3 0 tma_serial 0.46627 ms
+1 65536 3 0 regular 0.66387 ms
+1 65536 3 0 tma_pipeline 0.54834 ms
+Run 1: tokens=65536 prompt=3 Grace=100%
+grace_alloc ptr=0xe3378eda0000 bytes=268435456 pages=4096 live=268500991
+grace_free ptr=0xe3378eda0000 bytes=268435456 live=0
+1 65536 3 100 tma_pipeline 6.07502 ms
+1 65536 3 100 regular 5.69035 ms
+1 65536 3 100 tma_serial 6.27626 ms
+Run 1: tokens=65536 prompt=4 Grace=100%
+grace_alloc ptr=0xe3378eda0000 bytes=268435456 pages=4096 live=268500991
+grace_free ptr=0xe3378eda0000 bytes=268435456 live=0
+1 65536 4 100 tma_serial 6.29278 ms
+1 65536 4 100 regular 5.69763 ms
+1 65536 4 100 tma_pipeline 6.04885 ms
+Run 1: tokens=65536 prompt=4 Grace=0%
+1 65536 4 0 tma_serial 0.46626 ms
+1 65536 4 0 tma_pipeline 0.5467 ms
+1 65536 4 0 regular 0.66195 ms
+Run 2 kernel: tma_serial
+Run 2: tokens=16384 prompt=0 Grace=50%
+grace_alloc ptr=0xe336d8f50000 bytes=33554432 pages=512 live=33619967
+grace_free ptr=0xe336d8f50000 bytes=33554432 live=0
+2 16384 0 50 tma_serial 0.69288 ms
+Run 2: tokens=16384 prompt=0 Grace=75%
+grace_alloc ptr=0xe335b8ff0000 bytes=50331648 pages=768 live=50397183
+grace_free ptr=0xe335b8ff0000 bytes=50331648 live=0
+2 16384 0 75 tma_serial 1.0832 ms
+Run 2: tokens=16384 prompt=0 Grace=25%
+grace_alloc ptr=0xe336d9f50000 bytes=16777216 pages=256 live=16842751
+grace_free ptr=0xe336d9f50000 bytes=16777216 live=0
+2 16384 0 25 tma_serial 0.31413 ms
+Run 2: tokens=16384 prompt=0 Grace=0%
+2 16384 0 0 tma_serial 0.12736 ms
+Run 2: tokens=16384 prompt=0 Grace=100%
+grace_alloc ptr=0xe335b7ff0000 bytes=67108864 pages=1024 live=67174399
+grace_free ptr=0xe335b7ff0000 bytes=67108864 live=0
+2 16384 0 100 tma_serial 1.48613 ms
+Run 2: tokens=16384 prompt=1 Grace=100%
+grace_alloc ptr=0xe335b7ff0000 bytes=67108864 pages=1024 live=67174399
+grace_free ptr=0xe335b7ff0000 bytes=67108864 live=0
+2 16384 1 100 tma_serial 1.64496 ms
+Run 2: tokens=16384 prompt=1 Grace=0%
+2 16384 1 0 tma_serial 0.12446 ms
+Run 2: tokens=16384 prompt=1 Grace=25%
+grace_alloc ptr=0xc96be7df0000 bytes=16777216 pages=256 live=16842751
+grace_free ptr=0xc96be7df0000 bytes=16777216 live=0
+2 16384 1 25 tma_serial 0.41389 ms
+Run 2: tokens=16384 prompt=1 Grace=50%
+grace_alloc ptr=0xe336d8f50000 bytes=33554432 pages=512 live=33619967
+grace_free ptr=0xe336d8f50000 bytes=33554432 live=0
+2 16384 1 50 tma_serial 0.82477 ms
+Run 2: tokens=16384 prompt=1 Grace=75%
+grace_alloc ptr=0xe335b8ff0000 bytes=50331648 pages=768 live=50397183
+grace_free ptr=0xe335b8ff0000 bytes=50331648 live=0
+2 16384 1 75 tma_serial 1.22925 ms
+Run 2: tokens=16384 prompt=2 Grace=25%
+grace_alloc ptr=0xc96be7df0000 bytes=16777216 pages=256 live=16842751
+grace_free ptr=0xc96be7df0000 bytes=16777216 live=0
+2 16384 2 25 tma_serial 0.41045 ms
+Run 2: tokens=16384 prompt=2 Grace=75%
+grace_alloc ptr=0xe335b8ff0000 bytes=50331648 pages=768 live=50397183
+grace_free ptr=0xe335b8ff0000 bytes=50331648 live=0
+2 16384 2 75 tma_serial 1.21869 ms
+Run 2: tokens=16384 prompt=2 Grace=50%
+grace_alloc ptr=0xe336d8f50000 bytes=33554432 pages=512 live=33619967
+grace_free ptr=0xe336d8f50000 bytes=33554432 live=0
+2 16384 2 50 tma_serial 0.80197 ms
+Run 2: tokens=16384 prompt=2 Grace=100%
+grace_alloc ptr=0xe335b7ff0000 bytes=67108864 pages=1024 live=67174399
+grace_free ptr=0xe335b7ff0000 bytes=67108864 live=0
+2 16384 2 100 tma_serial 1.60786 ms
+Run 2: tokens=16384 prompt=2 Grace=0%
+2 16384 2 0 tma_serial 0.12758 ms
+Run 2: tokens=16384 prompt=3 Grace=100%
+grace_alloc ptr=0xe335b7ff0000 bytes=67108864 pages=1024 live=67174399
+grace_free ptr=0xe335b7ff0000 bytes=67108864 live=0
+2 16384 3 100 tma_serial 1.61101 ms
+Run 2: tokens=16384 prompt=3 Grace=50%
+grace_alloc ptr=0xe336d8f50000 bytes=33554432 pages=512 live=33619967
+grace_free ptr=0xe336d8f50000 bytes=33554432 live=0
+2 16384 3 50 tma_serial 0.80422 ms
+Run 2: tokens=16384 prompt=3 Grace=25%
+grace_alloc ptr=0xc96be7df0000 bytes=16777216 pages=256 live=16842751
+grace_free ptr=0xc96be7df0000 bytes=16777216 live=0
+2 16384 3 25 tma_serial 0.41278 ms
+Run 2: tokens=16384 prompt=3 Grace=0%
+2 16384 3 0 tma_serial 0.12773 ms
+Run 2: tokens=16384 prompt=3 Grace=75%
+grace_alloc ptr=0xe335b8ff0000 bytes=50331648 pages=768 live=50397183
+grace_free ptr=0xe335b8ff0000 bytes=50331648 live=0
+2 16384 3 75 tma_serial 1.21349 ms
+Run 2: tokens=16384 prompt=4 Grace=50%
+grace_alloc ptr=0xe336d8f50000 bytes=33554432 pages=512 live=33619967
+grace_free ptr=0xe336d8f50000 bytes=33554432 live=0
+2 16384 4 50 tma_serial 0.79434 ms
+Run 2: tokens=16384 prompt=4 Grace=100%
+grace_alloc ptr=0xe335b7ff0000 bytes=67108864 pages=1024 live=67174399
+grace_free ptr=0xe335b7ff0000 bytes=67108864 live=0
+2 16384 4 100 tma_serial 1.60955 ms
+Run 2: tokens=16384 prompt=4 Grace=0%
+2 16384 4 0 tma_serial 0.12522 ms
+Run 2: tokens=16384 prompt=4 Grace=75%
+grace_alloc ptr=0xe335b8ff0000 bytes=50331648 pages=768 live=50397183
+grace_free ptr=0xe335b8ff0000 bytes=50331648 live=0
+2 16384 4 75 tma_serial 1.20046 ms
+Run 2: tokens=16384 prompt=4 Grace=25%
+grace_alloc ptr=0xc96be7df0000 bytes=16777216 pages=256 live=16842751
+grace_free ptr=0xc96be7df0000 bytes=16777216 live=0
+2 16384 4 25 tma_serial 0.40997 ms
+Run 2: tokens=32768 prompt=0 Grace=50%
+grace_alloc ptr=0xe335b7ff0000 bytes=67108864 pages=1024 live=67174399
+grace_free ptr=0xe335b7ff0000 bytes=67108864 live=0
+2 32768 0 50 tma_serial 1.44923 ms
+Run 2: tokens=32768 prompt=0 Grace=100%
+grace_alloc ptr=0xe335b3ff0000 bytes=134217728 pages=2048 live=134283263
+grace_free ptr=0xe335b3ff0000 bytes=134217728 live=0
+2 32768 0 100 tma_serial 3.08678 ms
+Run 2: tokens=32768 prompt=0 Grace=25%
+grace_alloc ptr=0xe336d8f50000 bytes=33554432 pages=512 live=33619967
+grace_free ptr=0xe336d8f50000 bytes=33554432 live=0
+2 32768 0 25 tma_serial 0.73653 ms
+Run 2: tokens=32768 prompt=0 Grace=0%
+2 32768 0 0 tma_serial 0.25088 ms
+Run 2: tokens=32768 prompt=0 Grace=75%
+grace_alloc ptr=0xe335b5ff0000 bytes=100663296 pages=1536 live=100728831
+grace_free ptr=0xe335b5ff0000 bytes=100663296 live=0
+2 32768 0 75 tma_serial 2.29256 ms
+Run 2: tokens=32768 prompt=1 Grace=50%
+grace_alloc ptr=0xe335b7ff0000 bytes=67108864 pages=1024 live=67174399
+grace_free ptr=0xe335b7ff0000 bytes=67108864 live=0
+2 32768 1 50 tma_serial 1.4885 ms
+Run 2: tokens=32768 prompt=1 Grace=75%
+grace_alloc ptr=0xe335b5ff0000 bytes=100663296 pages=1536 live=100728831
+grace_free ptr=0xe335b5ff0000 bytes=100663296 live=0
+2 32768 1 75 tma_serial 2.29565 ms
+Run 2: tokens=32768 prompt=1 Grace=25%
+grace_alloc ptr=0xe336d8f50000 bytes=33554432 pages=512 live=33619967
+grace_free ptr=0xe336d8f50000 bytes=33554432 live=0
+2 32768 1 25 tma_serial 0.67357 ms
+Run 2: tokens=32768 prompt=1 Grace=0%
+2 32768 1 0 tma_serial 0.25126 ms
+Run 2: tokens=32768 prompt=1 Grace=100%
+grace_alloc ptr=0xe335b3ff0000 bytes=134217728 pages=2048 live=134283263
+grace_free ptr=0xe335b3ff0000 bytes=134217728 live=0
+2 32768 1 100 tma_serial 3.07976 ms
+Run 2: tokens=32768 prompt=2 Grace=75%
+grace_alloc ptr=0xe335b5ff0000 bytes=100663296 pages=1536 live=100728831
+grace_free ptr=0xe335b5ff0000 bytes=100663296 live=0
+2 32768 2 75 tma_serial 2.27989 ms
+Run 2: tokens=32768 prompt=2 Grace=50%
+grace_alloc ptr=0xe335b7ff0000 bytes=67108864 pages=1024 live=67174399
+grace_free ptr=0xe335b7ff0000 bytes=67108864 live=0
+2 32768 2 50 tma_serial 1.4988 ms
+Run 2: tokens=32768 prompt=2 Grace=100%
+grace_alloc ptr=0xe335b3ff0000 bytes=134217728 pages=2048 live=134283263
+grace_free ptr=0xe335b3ff0000 bytes=134217728 live=0
+2 32768 2 100 tma_serial 3.10184 ms
+Run 2: tokens=32768 prompt=2 Grace=0%
+2 32768 2 0 tma_serial 0.25104 ms
+Run 2: tokens=32768 prompt=2 Grace=25%
+grace_alloc ptr=0xe336d8f50000 bytes=33554432 pages=512 live=33619967
+grace_free ptr=0xe336d8f50000 bytes=33554432 live=0
+2 32768 2 25 tma_serial 0.67467 ms
+Run 2: tokens=32768 prompt=3 Grace=100%
+grace_alloc ptr=0xe335b3ff0000 bytes=134217728 pages=2048 live=134283263
+grace_free ptr=0xe335b3ff0000 bytes=134217728 live=0
+2 32768 3 100 tma_serial 3.09352 ms
+Run 2: tokens=32768 prompt=3 Grace=75%
+grace_alloc ptr=0xe335b5ff0000 bytes=100663296 pages=1536 live=100728831
+grace_free ptr=0xe335b5ff0000 bytes=100663296 live=0
+2 32768 3 75 tma_serial 2.29243 ms
+Run 2: tokens=32768 prompt=3 Grace=0%
+2 32768 3 0 tma_serial 0.25237 ms
+Run 2: tokens=32768 prompt=3 Grace=50%
+grace_alloc ptr=0xe335b7ff0000 bytes=67108864 pages=1024 live=67174399
+grace_free ptr=0xe335b7ff0000 bytes=67108864 live=0
+2 32768 3 50 tma_serial 1.4647 ms
+Run 2: tokens=32768 prompt=3 Grace=25%
+grace_alloc ptr=0xe336d8f50000 bytes=33554432 pages=512 live=33619967
+grace_free ptr=0xe336d8f50000 bytes=33554432 live=0
+2 32768 3 25 tma_serial 0.70386 ms
+Run 2: tokens=32768 prompt=4 Grace=100%
+grace_alloc ptr=0xe335b3ff0000 bytes=134217728 pages=2048 live=134283263
+grace_free ptr=0xe335b3ff0000 bytes=134217728 live=0
+2 32768 4 100 tma_serial 3.09776 ms
+Run 2: tokens=32768 prompt=4 Grace=25%
+grace_alloc ptr=0xe336d8f50000 bytes=33554432 pages=512 live=33619967
+grace_free ptr=0xe336d8f50000 bytes=33554432 live=0
+2 32768 4 25 tma_serial 0.67883 ms
+Run 2: tokens=32768 prompt=4 Grace=50%
+grace_alloc ptr=0xe335b7ff0000 bytes=67108864 pages=1024 live=67174399
+grace_free ptr=0xe335b7ff0000 bytes=67108864 live=0
+2 32768 4 50 tma_serial 1.48779 ms
+Run 2: tokens=32768 prompt=4 Grace=0%
+2 32768 4 0 tma_serial 0.25346 ms
+Run 2: tokens=32768 prompt=4 Grace=75%
+grace_alloc ptr=0xe335b5ff0000 bytes=100663296 pages=1536 live=100728831
+grace_free ptr=0xe335b5ff0000 bytes=100663296 live=0
+2 32768 4 75 tma_serial 2.29341 ms
+Run 2: tokens=65536 prompt=0 Grace=100%
+grace_alloc ptr=0xe335abff0000 bytes=268435456 pages=4096 live=268500991
+grace_free ptr=0xe335abff0000 bytes=268435456 live=0
+2 65536 0 100 tma_serial 6.22451 ms
+Run 2: tokens=65536 prompt=0 Grace=0%
+2 65536 0 0 tma_serial 0.46634 ms
+Run 2: tokens=65536 prompt=0 Grace=50%
+grace_alloc ptr=0xe335b3ff0000 bytes=134217728 pages=2048 live=134283263
+grace_free ptr=0xe335b3ff0000 bytes=134217728 live=0
+2 65536 0 50 tma_serial 2.91992 ms
+Run 2: tokens=65536 prompt=0 Grace=75%
+grace_alloc ptr=0xe335afff0000 bytes=201326592 pages=3072 live=201392127
+grace_free ptr=0xe335afff0000 bytes=201326592 live=0
+2 65536 0 75 tma_serial 4.5804 ms
+Run 2: tokens=65536 prompt=0 Grace=25%
+grace_alloc ptr=0xe335b7ff0000 bytes=67108864 pages=1024 live=67174399
+grace_free ptr=0xe335b7ff0000 bytes=67108864 live=0
+2 65536 0 25 tma_serial 1.43174 ms
+Run 2: tokens=65536 prompt=1 Grace=75%
+grace_alloc ptr=0xe335afff0000 bytes=201326592 pages=3072 live=201392127
+grace_free ptr=0xe335afff0000 bytes=201326592 live=0
+2 65536 1 75 tma_serial 4.5841 ms
+Run 2: tokens=65536 prompt=1 Grace=100%
+grace_alloc ptr=0xe335abff0000 bytes=268435456 pages=4096 live=268500991
+grace_free ptr=0xe335abff0000 bytes=268435456 live=0
+2 65536 1 100 tma_serial 6.22797 ms
+Run 2: tokens=65536 prompt=1 Grace=0%
+2 65536 1 0 tma_serial 0.46619 ms
+Run 2: tokens=65536 prompt=1 Grace=25%
+grace_alloc ptr=0xe335b7ff0000 bytes=67108864 pages=1024 live=67174399
+grace_free ptr=0xe335b7ff0000 bytes=67108864 live=0
+2 65536 1 25 tma_serial 1.35365 ms
+Run 2: tokens=65536 prompt=1 Grace=50%
+grace_alloc ptr=0xe335b3ff0000 bytes=134217728 pages=2048 live=134283263
+grace_free ptr=0xe335b3ff0000 bytes=134217728 live=0
+2 65536 1 50 tma_serial 2.93562 ms
+Run 2: tokens=65536 prompt=2 Grace=100%
+grace_alloc ptr=0xe335abff0000 bytes=268435456 pages=4096 live=268500991
+grace_free ptr=0xe335abff0000 bytes=268435456 live=0
+2 65536 2 100 tma_serial 6.22531 ms
+Run 2: tokens=65536 prompt=2 Grace=0%
+2 65536 2 0 tma_serial 0.46669 ms
+Run 2: tokens=65536 prompt=2 Grace=50%
+grace_alloc ptr=0xe335b3ff0000 bytes=134217728 pages=2048 live=134283263
+grace_free ptr=0xe335b3ff0000 bytes=134217728 live=0
+2 65536 2 50 tma_serial 2.96901 ms
+Run 2: tokens=65536 prompt=2 Grace=75%
+grace_alloc ptr=0xe335afff0000 bytes=201326592 pages=3072 live=201392127
+grace_free ptr=0xe335afff0000 bytes=201326592 live=0
+2 65536 2 75 tma_serial 4.60224 ms
+Run 2: tokens=65536 prompt=2 Grace=25%
+grace_alloc ptr=0xe335b7ff0000 bytes=67108864 pages=1024 live=67174399
+grace_free ptr=0xe335b7ff0000 bytes=67108864 live=0
+2 65536 2 25 tma_serial 1.36315 ms
+Run 2: tokens=65536 prompt=3 Grace=0%
+2 65536 3 0 tma_serial 0.46666 ms
+Run 2: tokens=65536 prompt=3 Grace=100%
+grace_alloc ptr=0xe335abff0000 bytes=268435456 pages=4096 live=268500991
+grace_free ptr=0xe335abff0000 bytes=268435456 live=0
+2 65536 3 100 tma_serial 6.24278 ms
+Run 2: tokens=65536 prompt=3 Grace=25%
+grace_alloc ptr=0xe335b7ff0000 bytes=67108864 pages=1024 live=67174399
+grace_free ptr=0xe335b7ff0000 bytes=67108864 live=0
+2 65536 3 25 tma_serial 1.36035 ms
+Run 2: tokens=65536 prompt=3 Grace=50%
+grace_alloc ptr=0xe335b3ff0000 bytes=134217728 pages=2048 live=134283263
+grace_free ptr=0xe335b3ff0000 bytes=134217728 live=0
+2 65536 3 50 tma_serial 2.96075 ms
+Run 2: tokens=65536 prompt=3 Grace=75%
+grace_alloc ptr=0xe335afff0000 bytes=201326592 pages=3072 live=201392127
+grace_free ptr=0xe335afff0000 bytes=201326592 live=0
+2 65536 3 75 tma_serial 4.62208 ms
+Run 2: tokens=65536 prompt=4 Grace=0%
+2 65536 4 0 tma_serial 0.46486 ms
+Run 2: tokens=65536 prompt=4 Grace=50%
+grace_alloc ptr=0xe335b3ff0000 bytes=134217728 pages=2048 live=134283263
+grace_free ptr=0xe335b3ff0000 bytes=134217728 live=0
+2 65536 4 50 tma_serial 3.00456 ms
+Run 2: tokens=65536 prompt=4 Grace=75%
+grace_alloc ptr=0xe335afff0000 bytes=201326592 pages=3072 live=201392127
+grace_free ptr=0xe335afff0000 bytes=201326592 live=0
+2 65536 4 75 tma_serial 4.62512 ms
+Run 2: tokens=65536 prompt=4 Grace=100%
+grace_alloc ptr=0xe335abff0000 bytes=268435456 pages=4096 live=268500991
+grace_free ptr=0xe335abff0000 bytes=268435456 live=0
+2 65536 4 100 tma_serial 6.28646 ms
+Run 2: tokens=65536 prompt=4 Grace=25%
+grace_alloc ptr=0xe335b7ff0000 bytes=67108864 pages=1024 live=67174399
+grace_free ptr=0xe335b7ff0000 bytes=67108864 live=0
+2 65536 4 25 tma_serial 1.49632 ms
+replay exit code 0
