@@ -1,0 +1,321 @@
+Starting allocator build
+allocator build exit code 0
+Starting kernel build
+kernel build exit code 0
+Starting capture
+Loading local Qwen: /local/ggiannak/models/huggingface/models--Qwen--Qwen2.5-32B-Instruct/snapshots/5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd
+
+Loading checkpoint shards:   0%|          | 0/17 [00:00<?, ?it/s]
+Loading checkpoint shards:   6%|▌         | 1/17 [00:00<00:05,  2.71it/s]
+Loading checkpoint shards:  12%|█▏        | 2/17 [00:00<00:05,  2.69it/s]
+Loading checkpoint shards:  18%|█▊        | 3/17 [00:01<00:05,  2.68it/s]
+Loading checkpoint shards:  24%|██▎       | 4/17 [00:01<00:04,  2.68it/s]
+Loading checkpoint shards:  29%|██▉       | 5/17 [00:01<00:04,  2.68it/s]
+Loading checkpoint shards:  35%|███▌      | 6/17 [00:02<00:04,  2.69it/s]
+Loading checkpoint shards:  41%|████      | 7/17 [00:02<00:03,  2.69it/s]
+Loading checkpoint shards:  47%|████▋     | 8/17 [00:02<00:03,  2.69it/s]
+Loading checkpoint shards:  53%|█████▎    | 9/17 [00:03<00:02,  2.69it/s]
+Loading checkpoint shards:  59%|█████▉    | 10/17 [00:03<00:02,  2.69it/s]
+Loading checkpoint shards:  65%|██████▍   | 11/17 [00:04<00:02,  2.69it/s]
+Loading checkpoint shards:  71%|███████   | 12/17 [00:04<00:01,  2.70it/s]
+Loading checkpoint shards:  76%|███████▋  | 13/17 [00:04<00:01,  2.70it/s]
+Loading checkpoint shards:  82%|████████▏ | 14/17 [00:05<00:01,  2.70it/s]
+Loading checkpoint shards:  88%|████████▊ | 15/17 [00:05<00:00,  2.70it/s]
+Loading checkpoint shards:  94%|█████████▍| 16/17 [00:05<00:00,  2.71it/s]
+Loading checkpoint shards: 100%|██████████| 17/17 [00:06<00:00,  2.90it/s]
+Loading checkpoint shards: 100%|██████████| 17/17 [00:06<00:00,  2.73it/s]
+Capturing 16384 0
+Capturing 16384 1
+Capturing 16384 2
+Capturing 16384 3
+Capturing 16384 4
+Capturing 32768 0
+Capturing 32768 1
+Capturing 32768 2
+Capturing 32768 3
+Capturing 32768 4
+Capturing 65536 0
+Capturing 65536 1
+Capturing 65536 2
+Capturing 65536 3
+Capturing 65536 4
+capture exit code 0
+Starting replay
+regular max blocks/SM 12 theoretical occupancy 75.0 %
+tma_serial max blocks/SM 12 theoretical occupancy 75.0 %
+tma_pipeline max blocks/SM 6 theoretical occupancy 37.5 %
+serial_v1 max blocks/SM 12 theoretical occupancy 75.0 %
+pipeline_v1 max blocks/SM 6 theoretical occupancy 37.5 %
+serial_v1_padded max blocks/SM 6 theoretical occupancy 37.5 %
+pipeline_elect max blocks/SM 6 theoretical occupancy 37.5 %
+Run 1: tokens=16384 prompt=0 Grace=0%
+1 16384 0 0 regular 0.18582 ms
+1 16384 0 0 serial_v1 0.12952 ms
+1 16384 0 0 pipeline_v1 0.16424 ms
+1 16384 0 0 tma_pipeline 0.16018 ms
+1 16384 0 0 pipeline_elect 0.15874 ms
+1 16384 0 0 tma_serial 0.12858 ms
+1 16384 0 0 serial_v1_padded 0.17152 ms
+Run 1: tokens=16384 prompt=0 Grace=100%
+grace_alloc ptr=0xf151f7960000 bytes=67108864 pages=1024 live=67174399
+grace_free ptr=0xf151f7960000 bytes=67108864 live=0
+1 16384 0 100 pipeline_elect 1.40683 ms
+1 16384 0 100 regular 1.33382 ms
+1 16384 0 100 tma_pipeline 1.39205 ms
+1 16384 0 100 tma_serial 1.47802 ms
+1 16384 0 100 pipeline_v1 1.40638 ms
+1 16384 0 100 serial_v1 1.48346 ms
+1 16384 0 100 serial_v1_padded 1.40435 ms
+Run 1: tokens=16384 prompt=1 Grace=100%
+grace_alloc ptr=0xf151f7960000 bytes=67108864 pages=1024 live=67174399
+grace_free ptr=0xf151f7960000 bytes=67108864 live=0
+1 16384 1 100 serial_v1 1.6731 ms
+1 16384 1 100 tma_pipeline 1.66642 ms
+1 16384 1 100 pipeline_elect 1.66093 ms
+1 16384 1 100 tma_serial 1.6729 ms
+1 16384 1 100 pipeline_v1 1.66134 ms
+1 16384 1 100 serial_v1_padded 1.65822 ms
+1 16384 1 100 regular 1.50688 ms
+Run 1: tokens=16384 prompt=1 Grace=0%
+1 16384 1 0 serial_v1_padded 0.17259 ms
+1 16384 1 0 regular 0.18638 ms
+1 16384 1 0 pipeline_v1 0.16563 ms
+1 16384 1 0 tma_pipeline 0.16094 ms
+1 16384 1 0 pipeline_elect 0.16078 ms
+1 16384 1 0 serial_v1 0.12536 ms
+1 16384 1 0 tma_serial 0.1253 ms
+Run 1: tokens=16384 prompt=2 Grace=100%
+grace_alloc ptr=0xf151f7960000 bytes=67108864 pages=1024 live=67174399
+grace_free ptr=0xf151f7960000 bytes=67108864 live=0
+1 16384 2 100 tma_serial 1.46491 ms
+1 16384 2 100 tma_pipeline 1.39109 ms
+1 16384 2 100 serial_v1 1.4739 ms
+1 16384 2 100 serial_v1_padded 1.40672 ms
+1 16384 2 100 pipeline_v1 1.40742 ms
+1 16384 2 100 regular 1.33074 ms
+1 16384 2 100 pipeline_elect 1.40915 ms
+Run 1: tokens=16384 prompt=2 Grace=0%
+1 16384 2 0 serial_v1_padded 0.17232 ms
+1 16384 2 0 regular 0.18762 ms
+1 16384 2 0 pipeline_elect 0.16035 ms
+1 16384 2 0 serial_v1 0.12962 ms
+1 16384 2 0 pipeline_v1 0.16504 ms
+1 16384 2 0 tma_pipeline 0.16179 ms
+1 16384 2 0 tma_serial 0.12848 ms
+Run 1: tokens=16384 prompt=3 Grace=0%
+1 16384 3 0 regular 0.18645 ms
+1 16384 3 0 tma_serial 0.12795 ms
+1 16384 3 0 serial_v1 0.12976 ms
+1 16384 3 0 pipeline_elect 0.16029 ms
+1 16384 3 0 tma_pipeline 0.16131 ms
+1 16384 3 0 pipeline_v1 0.16469 ms
+1 16384 3 0 serial_v1_padded 0.17163 ms
+Run 1: tokens=16384 prompt=3 Grace=100%
+grace_alloc ptr=0xf151f7960000 bytes=67108864 pages=1024 live=67174399
+grace_free ptr=0xf151f7960000 bytes=67108864 live=0
+1 16384 3 100 tma_serial 1.67037 ms
+1 16384 3 100 tma_pipeline 1.66723 ms
+1 16384 3 100 pipeline_v1 1.66166 ms
+1 16384 3 100 serial_v1_padded 1.66024 ms
+1 16384 3 100 regular 1.50717 ms
+1 16384 3 100 serial_v1 1.67179 ms
+1 16384 3 100 pipeline_elect 1.66118 ms
+Run 1: tokens=16384 prompt=4 Grace=0%
+1 16384 4 0 pipeline_v1 0.16466 ms
+1 16384 4 0 tma_serial 0.12856 ms
+1 16384 4 0 serial_v1 0.12995 ms
+1 16384 4 0 serial_v1_padded 0.1717 ms
+1 16384 4 0 regular 0.18586 ms
+1 16384 4 0 tma_pipeline 0.16086 ms
+1 16384 4 0 pipeline_elect 0.15942 ms
+Run 1: tokens=16384 prompt=4 Grace=100%
+grace_alloc ptr=0xf151f7960000 bytes=67108864 pages=1024 live=67174399
+grace_free ptr=0xf151f7960000 bytes=67108864 live=0
+1 16384 4 100 pipeline_v1 1.40989 ms
+1 16384 4 100 tma_pipeline 1.39234 ms
+1 16384 4 100 serial_v1_padded 1.4075 ms
+1 16384 4 100 tma_serial 1.47106 ms
+1 16384 4 100 regular 1.33512 ms
+1 16384 4 100 pipeline_elect 1.40906 ms
+1 16384 4 100 serial_v1 1.47866 ms
+Run 1: tokens=32768 prompt=0 Grace=0%
+1 32768 0 0 tma_serial 0.25086 ms
+1 32768 0 0 serial_v1_padded 0.3028 ms
+1 32768 0 0 pipeline_v1 0.29254 ms
+1 32768 0 0 pipeline_elect 0.28502 ms
+1 32768 0 0 serial_v1 0.25152 ms
+1 32768 0 0 tma_pipeline 0.28694 ms
+1 32768 0 0 regular 0.34926 ms
+Run 1: tokens=32768 prompt=0 Grace=100%
+grace_alloc ptr=0xf151f3960000 bytes=134217728 pages=2048 live=134283263
+grace_free ptr=0xf151f3960000 bytes=134217728 live=0
+1 32768 0 100 pipeline_elect 3.06301 ms
+1 32768 0 100 tma_serial 3.20074 ms
+1 32768 0 100 regular 2.86674 ms
+1 32768 0 100 pipeline_v1 3.07115 ms
+1 32768 0 100 serial_v1_padded 3.06102 ms
+1 32768 0 100 serial_v1 3.19987 ms
+1 32768 0 100 tma_pipeline 3.09371 ms
+Run 1: tokens=32768 prompt=1 Grace=100%
+grace_alloc ptr=0xf151f3960000 bytes=134217728 pages=2048 live=134283263
+grace_free ptr=0xf151f3960000 bytes=134217728 live=0
+1 32768 1 100 tma_pipeline 2.87038 ms
+1 32768 1 100 tma_serial 3.05762 ms
+1 32768 1 100 pipeline_elect 2.88021 ms
+1 32768 1 100 regular 2.74664 ms
+1 32768 1 100 serial_v1_padded 2.87382 ms
+1 32768 1 100 pipeline_v1 2.88046 ms
+1 32768 1 100 serial_v1 3.06266 ms
+Run 1: tokens=32768 prompt=1 Grace=0%
+1 32768 1 0 pipeline_v1 0.29211 ms
+1 32768 1 0 tma_pipeline 0.28877 ms
+1 32768 1 0 pipeline_elect 0.28456 ms
+1 32768 1 0 serial_v1 0.25157 ms
+1 32768 1 0 regular 0.34962 ms
+1 32768 1 0 tma_serial 0.2497 ms
+1 32768 1 0 serial_v1_padded 0.30238 ms
+Run 1: tokens=32768 prompt=2 Grace=0%
+1 32768 2 0 pipeline_v1 0.29144 ms
+1 32768 2 0 tma_serial 0.24928 ms
+1 32768 2 0 serial_v1_padded 0.30237 ms
+1 32768 2 0 serial_v1 0.25013 ms
+1 32768 2 0 regular 0.3491 ms
+1 32768 2 0 pipeline_elect 0.28379 ms
+1 32768 2 0 tma_pipeline 0.28635 ms
+Run 1: tokens=32768 prompt=2 Grace=100%
+grace_alloc ptr=0xf151f3960000 bytes=134217728 pages=2048 live=134283263
+grace_free ptr=0xf151f3960000 bytes=134217728 live=0
+1 32768 2 100 tma_pipeline 3.09338 ms
+1 32768 2 100 serial_v1 3.19837 ms
+1 32768 2 100 serial_v1_padded 3.06058 ms
+1 32768 2 100 pipeline_elect 3.06838 ms
+1 32768 2 100 tma_serial 3.19781 ms
+1 32768 2 100 pipeline_v1 3.07011 ms
+1 32768 2 100 regular 2.86782 ms
+Run 1: tokens=32768 prompt=3 Grace=0%
+1 32768 3 0 pipeline_elect 0.28496 ms
+1 32768 3 0 pipeline_v1 0.2919 ms
+1 32768 3 0 serial_v1_padded 0.30226 ms
+1 32768 3 0 serial_v1 0.2516 ms
+1 32768 3 0 tma_pipeline 0.2871 ms
+1 32768 3 0 regular 0.35014 ms
+1 32768 3 0 tma_serial 0.24851 ms
+Run 1: tokens=32768 prompt=3 Grace=100%
+grace_alloc ptr=0xf151f3960000 bytes=134217728 pages=2048 live=134283263
+grace_free ptr=0xf151f3960000 bytes=134217728 live=0
+1 32768 3 100 serial_v1 3.20517 ms
+1 32768 3 100 tma_pipeline 3.10246 ms
+1 32768 3 100 pipeline_v1 3.09022 ms
+1 32768 3 100 regular 2.89934 ms
+1 32768 3 100 tma_serial 3.20429 ms
+1 32768 3 100 serial_v1_padded 3.08718 ms
+1 32768 3 100 pipeline_elect 3.08846 ms
+Run 1: tokens=32768 prompt=4 Grace=100%
+grace_alloc ptr=0xf151f3960000 bytes=134217728 pages=2048 live=134283263
+grace_free ptr=0xf151f3960000 bytes=134217728 live=0
+1 32768 4 100 serial_v1_padded 3.06149 ms
+1 32768 4 100 tma_serial 3.20357 ms
+1 32768 4 100 regular 2.86869 ms
+1 32768 4 100 tma_pipeline 3.09766 ms
+1 32768 4 100 pipeline_v1 3.07195 ms
+1 32768 4 100 pipeline_elect 3.06709 ms
+1 32768 4 100 serial_v1 3.2051 ms
+Run 1: tokens=32768 prompt=4 Grace=0%
+1 32768 4 0 serial_v1_padded 0.3033 ms
+1 32768 4 0 pipeline_v1 0.29192 ms
+1 32768 4 0 regular 0.35208 ms
+1 32768 4 0 tma_pipeline 0.28832 ms
+1 32768 4 0 serial_v1 0.25163 ms
+1 32768 4 0 tma_serial 0.24942 ms
+1 32768 4 0 pipeline_elect 0.28371 ms
+Run 1: tokens=65536 prompt=0 Grace=0%
+1 65536 0 0 pipeline_v1 0.54667 ms
+1 65536 0 0 serial_v1_padded 0.57301 ms
+1 65536 0 0 tma_pipeline 0.53806 ms
+1 65536 0 0 pipeline_elect 0.53578 ms
+1 65536 0 0 regular 0.66176 ms
+1 65536 0 0 serial_v1 0.46381 ms
+1 65536 0 0 tma_serial 0.46142 ms
+Run 1: tokens=65536 prompt=0 Grace=100%
+grace_alloc ptr=0xf151eb960000 bytes=268435456 pages=4096 live=268500991
+grace_free ptr=0xf151eb960000 bytes=268435456 live=0
+1 65536 0 100 tma_serial 6.30694 ms
+1 65536 0 100 pipeline_elect 6.11392 ms
+1 65536 0 100 serial_v1 6.31714 ms
+1 65536 0 100 pipeline_v1 6.12077 ms
+1 65536 0 100 serial_v1_padded 6.10146 ms
+1 65536 0 100 tma_pipeline 6.17421 ms
+1 65536 0 100 regular 5.69629 ms
+Run 1: tokens=65536 prompt=1 Grace=0%
+1 65536 1 0 serial_v1 0.46565 ms
+1 65536 1 0 tma_serial 0.46349 ms
+1 65536 1 0 pipeline_elect 0.538 ms
+1 65536 1 0 pipeline_v1 0.54864 ms
+1 65536 1 0 serial_v1_padded 0.57565 ms
+1 65536 1 0 tma_pipeline 0.54034 ms
+1 65536 1 0 regular 0.6648 ms
+Run 1: tokens=65536 prompt=1 Grace=100%
+grace_alloc ptr=0xf151eb960000 bytes=268435456 pages=4096 live=268500991
+grace_free ptr=0xf151eb960000 bytes=268435456 live=0
+1 65536 1 100 tma_pipeline 6.1756 ms
+1 65536 1 100 regular 5.71662 ms
+1 65536 1 100 tma_serial 6.32194 ms
+1 65536 1 100 pipeline_v1 6.13075 ms
+1 65536 1 100 serial_v1_padded 6.11371 ms
+1 65536 1 100 pipeline_elect 6.11885 ms
+1 65536 1 100 serial_v1 6.32304 ms
+Run 1: tokens=65536 prompt=2 Grace=0%
+1 65536 2 0 serial_v1 0.46494 ms
+1 65536 2 0 pipeline_elect 0.53797 ms
+1 65536 2 0 tma_serial 0.46357 ms
+1 65536 2 0 regular 0.66528 ms
+1 65536 2 0 pipeline_v1 0.54686 ms
+1 65536 2 0 tma_pipeline 0.53834 ms
+1 65536 2 0 serial_v1_padded 0.57261 ms
+Run 1: tokens=65536 prompt=2 Grace=100%
+grace_alloc ptr=0xf151eb960000 bytes=268435456 pages=4096 live=268500991
+grace_free ptr=0xf151eb960000 bytes=268435456 live=0
+1 65536 2 100 tma_pipeline 6.17323 ms
+1 65536 2 100 pipeline_v1 6.10592 ms
+1 65536 2 100 tma_serial 6.31125 ms
+1 65536 2 100 serial_v1 6.31069 ms
+1 65536 2 100 serial_v1_padded 6.08782 ms
+1 65536 2 100 regular 5.69813 ms
+1 65536 2 100 pipeline_elect 6.11243 ms
+Run 1: tokens=65536 prompt=3 Grace=100%
+grace_alloc ptr=0xf151eb960000 bytes=268435456 pages=4096 live=268500991
+grace_free ptr=0xf151eb960000 bytes=268435456 live=0
+1 65536 3 100 serial_v1_padded 6.1228 ms
+1 65536 3 100 regular 5.72443 ms
+1 65536 3 100 tma_pipeline 6.18955 ms
+1 65536 3 100 pipeline_elect 6.13693 ms
+1 65536 3 100 pipeline_v1 6.13723 ms
+1 65536 3 100 tma_serial 6.33928 ms
+1 65536 3 100 serial_v1 6.3404 ms
+Run 1: tokens=65536 prompt=3 Grace=0%
+1 65536 3 0 tma_serial 0.46533 ms
+1 65536 3 0 tma_pipeline 0.5404 ms
+1 65536 3 0 pipeline_elect 0.53867 ms
+1 65536 3 0 regular 0.66306 ms
+1 65536 3 0 serial_v1 0.46342 ms
+1 65536 3 0 pipeline_v1 0.54749 ms
+1 65536 3 0 serial_v1_padded 0.57318 ms
+Run 1: tokens=65536 prompt=4 Grace=0%
+1 65536 4 0 pipeline_elect 0.53534 ms
+1 65536 4 0 serial_v1_padded 0.57299 ms
+1 65536 4 0 tma_serial 0.4619 ms
+1 65536 4 0 serial_v1 0.46339 ms
+1 65536 4 0 pipeline_v1 0.54704 ms
+1 65536 4 0 regular 0.66234 ms
+1 65536 4 0 tma_pipeline 0.5376 ms
+Run 1: tokens=65536 prompt=4 Grace=100%
+grace_alloc ptr=0xf151eb960000 bytes=268435456 pages=4096 live=268500991
+grace_free ptr=0xf151eb960000 bytes=268435456 live=0
+1 65536 4 100 tma_pipeline 6.19402 ms
+1 65536 4 100 pipeline_v1 6.11136 ms
+1 65536 4 100 regular 5.72198 ms
+1 65536 4 100 serial_v1_padded 6.08221 ms
+1 65536 4 100 tma_serial 6.3244 ms
+1 65536 4 100 pipeline_elect 6.1067 ms
+1 65536 4 100 serial_v1 6.32157 ms
+replay exit code 0

@@ -1,0 +1,8 @@
+kernel,registers_per_thread,static_shared_bytes,dynamic_shared_bytes,max_blocks_per_sm,theoretical_occupancy_pct
+regular,32,17036,0,12,75.0
+tma_serial,32,17044,0,12,75.0
+tma_pipeline,31,33436,0,6,37.5
+serial_v1,32,17044,0,12,75.0
+pipeline_v1,31,33436,0,6,37.5
+serial_v1_padded,32,17044,16392,6,37.5
+pipeline_elect,31,33436,0,6,37.5
