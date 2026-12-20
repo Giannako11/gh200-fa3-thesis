@@ -34,11 +34,10 @@ generation or a dynamic transfer/eviction test. Batch 1, 40 query heads,
 for one query head in eight steps. Each step reads four 32x32 BF16 tiles
 per K and per V. Partial softmax results are merged across the entire context.
 
-1. Run 1 compares regular shared-memory loads, immediate-wait TMA and
-   double-buffered TMA on all-HBM and all-Grace KV. The v2 pipeline issues
-   steps 0 and 1 before waiting, then refills the buffer just consumed with
-   step i+2 before waiting for step i+1. The lowest geometric mean
-   of median latency ratios to regular across the six cases wins.
+1. Run 1 compares regular loads, serial TMA, double-buffered TMA and
+   split K/V TMA on all-HBM and all-Grace KV (3600 timed operations).
+   The lowest geometric mean of median latency ratios to regular across
+   the six cases wins.
 2. Run 2 fixes that kernel and places 0/25/50/75/100% of each KV head's
    tokens in Grace DRAM (suffix), with the rest in HBM (prefix). Every
    token is read directly. There is no sparse selection or CPU prefetch.
@@ -46,7 +45,29 @@ per K and per V. Partial softmax results are merged across the entire context.
 Each case uses 10 warmups and 30 timed operations per prompt. Smoke uses
 one 4096-token prompt, 2 warmups and 5 timed operations. Replay checks
 the final output of each warmup and timed batch against FP32 PyTorch GQA
-and verifies Grace page placement before and after timing.
+and verifies Grace page placement before and after timing. The output
+must also match exactly across placements for each prompt and kernel.
+Smoke checks all four kernels on mixed placements, even if they lose
+Run 1. Only the winner contributes timed Run 2 rows (2250 in a full run).
+
+## Split K/V TMA
+
+The double-buffered kernel reserves two 16 KiB K/V stages. The new
+`tma_split_16k` reserves one 8 KiB K buffer and one 8 KiB V buffer.
+The 16 KiB refers to tile data. Barriers and softmax scratch use additional
+shared memory, included in resources.csv. Both kernels use 32x32 BF16 tiles.
+
+1. An elected lane in warp 1 starts K0. Each step it issues the current V
+   and waits for K. The block can compute QK while V is in flight.
+2. Once all K reads finish, a proxy fence and block synchronization protect
+   reuse of the K buffer. Warp 1 starts the next K, if any, and waits for V
+   while warp 0 computes the softmax weights.
+3. After synchronization all warps accumulate the weighted V. The final
+   fence and block synchronization release V for the next step.
+
+Use `split_vs_serial.csv` for the six paired comparisons against tma_serial.
+Negative median latency change favors the split kernel. Check the win count
+out of five prompts and compare theoretical occupancy in resources.csv.
 
 ## Results
 
@@ -54,8 +75,9 @@ See `thesis/outputs/after december/qwen_dense_{smoke,full}_UTC/`. Require SUCCES
 Build, capture and replay output is saved to run.txt. FAILED identifies a failed subprocess.
 The device-wide free HBM change during Grace allocation is diagnostic only.
 Placement checks use the tensor pointer, live pool bytes and verified NUMA pages.
-Raw CSV files include event times, errors, page counts and the observed
-HBM allocation delta (may include allocator rounding). Summary CSV files
+Raw CSV columns kv_hbm_bytes and kv_grace_bytes record the actual tensor sizes.
+The free-memory delta hbm_delta_bytes can differ due to allocator reuse,
+rounding or unrelated device activity. Summary CSV files
 report logical KV MiB and median and quartiles across prompt medians.
 A ratio above 1 means slower than all-HBM for the same kernel.
 selection.json records Run 1 scores and the chosen kernel.
@@ -66,7 +88,7 @@ The original Run 1 at commit 8524ae8 used thread 0 to issue TMA copies
 and waited for step 0 before issuing step 1. This allowed overlap from
 step 1 onward. With CUDA 13.0.88 targeting sm_90a, nvdisasm showed
 ELECT and a conditional back edge around each TMA instruction.
-The revised kernels elect one issuer in warp 0 once per block. The revised
+The v2 kernels elect one issuer in warp 0 once per block. The v2
 pipeline also starts both stages before the first wait. See the NVIDIA
 [async copy guide](https://docs.nvidia.com/cuda/cuda-programming-guide/04-special-topics/async-copies.html)
 for thread election and multi-stage prefetching.
@@ -76,8 +98,8 @@ python thesis/scripts/run_qwen_dense.py --tma-audit --smoke
 python thesis/scripts/run_qwen_dense.py --tma-audit
 ```
 
-This runs only Run 1 with all seven modes on the same captured inputs.
-The full audit uses 6300 timed operations and writes to qwen_dense_audit_full_*.
+This runs only Run 1 with all eight modes on the same captured inputs.
+The full audit uses 7200 timed operations and writes to qwen_dense_audit_full_*.
 Use the paired comparisons in audit.csv. A negative percentage means the
 candidate took less time. Each pair uses the same prompt and placement.
 
@@ -107,13 +129,13 @@ with the same kernel name. The padded launch uses extra dynamic memory.
 python thesis/scripts/run_qwen_dense.py --tma-audit --profile
 ```
 
-For a quick check of just the first pipelined kernel at 4K:
+For a quick check of the first split K/V kernel at 4K:
 
 ```bash
 python thesis/scripts/run_qwen_dense.py --smoke --profile
 ```
 
-This profiles the first pipelined attention launch in a separate profile
-directory. Inspect pipeline.ncu-rep for instructions and stalls. Never use
+This profiles the first split attention launch in a separate profile
+directory. Profiling skips Run 2. Inspect pipeline.ncu-rep for stalls. Never use
 profiled times as benchmark results. Issuing async instructions alone does
 not establish how much latency is hidden.

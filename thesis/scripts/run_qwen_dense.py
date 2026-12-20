@@ -13,7 +13,8 @@ def design(smoke):
     return dict(lengths=[4096] if smoke else [16384,32768,65536],
                 prompts=1 if smoke else 5, warmup=2 if smoke else 10,
                 iterations=5 if smoke else 30, layer=32, tile=[32,32],
-                kernels=["regular","tma_serial","tma_pipeline"], placement=[0,25,50,75,100])
+                kernels=["regular","tma_serial","tma_pipeline","tma_split_16k"],
+                smoke=smoke, placement=[0,25,50,75,100])
 
 
 def logged(stage, command, out, env=None):
@@ -50,7 +51,7 @@ def main():
         parser.error("--profile requires --smoke or --tma-audit")
     plan = design(args.smoke)
     plan["profile"] = args.profile
-    plan["kernel_revision"] = "elect-primed-v2"
+    plan["kernel_revision"] = "split-kv-v3"
     plan["audit"] = args.tma_audit
     if args.tma_audit:
         if args.profile:
@@ -115,11 +116,11 @@ def main():
                 profile += ["--nvtx", "--nvtx-include", "qwen_audit/",
                             "--kernel-name", "regex:attention<"]
             else:
-                profile += ["--kernel-name", "regex:attention<2>", "--launch-count", "1"]
+                profile += ["--kernel-name", "regex:attention<7>", "--launch-count", "1"]
         logged("replay", [*bind,*profile,python,"-u",src/"replay.py",out,work], out, env)
         if args.profile and not (out / "pipeline.ncu-rep").is_file():
             raise RuntimeError("No Nsight Compute report produced")
-        if args.tma_audit:
+        if args.tma_audit or args.profile:
             (out / "SUCCESS").write_text("profile\n" if args.profile else "audit\n")
         print("Completed:", out, flush=True)
 

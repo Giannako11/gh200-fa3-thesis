@@ -23,9 +23,24 @@ __device__ __forceinline__ Barrier::arrival_token issue(
     return cuda::device::barrier_arrive_tx(bar,1,sizeof(Stage));
 }
 
+// A K or V half-stage holds four 32x32 BF16 tiles. Each operand has its
+// own transaction barrier so consuming K never has to wait for V.
+template<int Operand>
+__device__ __forceinline__ Barrier::arrival_token issue_half(
+    Stage& dst, const CUtensorMap* map, int row, int length, Barrier& bar) {
+    static_assert(Operand==0 || Operand==1);
+    static_assert(sizeof(dst.tile[Operand])==8192);
+    #pragma unroll
+    for(int col=0;col<4;col++)
+        tma::cp_async_bulk_tensor_2d_global_to_shared(
+            dst.tile[Operand][col],map,col*T,row+Operand*KV*length,bar);
+    return cuda::device::barrier_arrive_tx(bar,1,sizeof(dst.tile[Operand]));
+}
+
 // 0/1/2 = regular, serial, primed pipeline. Audit controls: 3/4 reproduce
 // the original serial/pipeline, 5 launches 3 with padding, 6 changes only
-// issuer election in 4. All variants share the same arithmetic and layout.
+// issuer election in 4. Mode 7 alternates K and V in one 16 KiB stage.
+// All variants share the same arithmetic and layout.
 template<int Mode>
 __global__ void attention(const B* q, const B* h, const B* g, int nh, int ng,
                            const __grid_constant__ CUtensorMap hm,
@@ -33,8 +48,10 @@ __global__ void attention(const B* q, const B* h, const B* g, int nh, int ng,
     constexpr bool Serial=Mode==1 || Mode==3;
     constexpr bool Late=Mode==4 || Mode==6;
     constexpr int Stages=(Late || Mode==2) ? 2 : 1;
+    constexpr bool Split=Mode==7;
+    constexpr int Barriers=Split ? 2 : Stages;
     __shared__ Stage buf[Stages];
-    __shared__ Barrier bars[Stages];
+    __shared__ Barrier bars[Barriers];
     __shared__ float score[T], scale, maximum, denom;
     int d=threadIdx.x, head=blockIdx.y, start=blockIdx.x*Chunk;
     // Placement boundaries are chunk-aligned. Each group of five queries shares one KV head.
@@ -48,7 +65,7 @@ __global__ void attention(const B* q, const B* h, const B* g, int nh, int ng,
         maximum=-CUDART_INF_F;
         denom=0;
         if constexpr(Mode!=0) {
-            for(int i=0;i<Stages;i++) init(&bars[i],1);
+            for(int i=0;i<Barriers;i++) init(&bars[i],1);
             tma::fence_proxy_async_shared_cta();
         }
     }
@@ -56,16 +73,20 @@ __global__ void attention(const B* q, const B* h, const B* g, int nh, int ng,
     // Keep the elected lane fixed for both arrival and wait. The uniform
     // warp predicate lets nvcc lower the eight copies without lane peeling.
     bool issuer=d==0;
-    if constexpr(Mode==1 || Mode==2 || Mode==6) {
+    if constexpr(Mode==1 || Mode==2 || Mode==6 || Split) {
         unsigned warp=__shfl_sync(0xffffffffu,threadIdx.x/32,0);
         // CUDA 13.0 ships the PTX instruction but not the C++ wrapper.
         unsigned elected;
         asm volatile("{ .reg .pred p; elect.sync _|p, 0xffffffff; "
                      "selp.u32 %0, 1, 0, p; }" : "=r"(elected));
-        issuer=warp==0 && elected;
+        // In split mode warp 0 computes softmax while warp 1 issues K
+        // for the next step and waits for V for the current one.
+        issuer=warp==(Split ? 1u : 0u) && elected;
     }
     Barrier::arrival_token token, second;
-    if constexpr(Late || Mode==2) {
+    if constexpr(Split) {
+        if(issuer) token=issue_half<0>(buf[0],map,row,length,bars[0]);
+    } else if constexpr(Late || Mode==2) {
         if(issuer) {
             token=issue(buf[0],map,row,length,bars[0]);
             if constexpr(Mode==2)
@@ -85,7 +106,11 @@ __global__ void attention(const B* q, const B* h, const B* g, int nh, int ng,
                 b.tile[1][d/T][r][d%T]=src[offset+KV*length*D];
             }
         } else if(issuer) {
-            if constexpr(Mode==2) {
+            if constexpr(Split) {
+                // V is free after the previous step's final CTA sync.
+                second=issue_half<1>(b,map,row+step*T,length,bars[1]);
+                bars[0].wait(std::move(token));
+            } else if constexpr(Mode==2) {
                 if(s==0) bars[0].wait(std::move(token));
                 else bars[1].wait(std::move(second));
             } else {
@@ -105,7 +130,16 @@ __global__ void attention(const B* q, const B* h, const B* g, int nh, int ng,
             for(int k=16;k;k/=2) dot+=__shfl_down_sync(0xffffffff,dot,k);
             if(d%T==0) dots[d/T][r]=dot;
         }
+        // Publish completion of every K read before TMA can overwrite it.
+        if constexpr(Split) tma::fence_proxy_async_shared_cta();
         __syncthreads();
+        if constexpr(Split) {
+            if(issuer) {
+                if(step+1<Chunk/T)
+                    token=issue_half<0>(b,map,row+(step+1)*T,length,bars[0]);
+                bars[1].wait(std::move(second));
+            }
+        }
         if(d<T) {
             float x=(dots[0][d]+dots[1][d]+dots[2][d]+dots[3][d])*rsqrtf(float(D));
             float m=fmaxf(x,maximum);
@@ -199,13 +233,14 @@ extern "C" const char* describe(int mode,int* values) {
             if(auto err=padding(extra)) return err;
             return resources<3>(values,extra);
         case 6: return resources<6>(values);
+        case 7: return resources<7>(values);
         default: return "invalid mode";
     }
 }
 
 extern "C" const char* bench(int mode,B* q,B* h,B* g,int nh,int ng,float* tmp,float* out,
                              cudaStream_t stream,int count,float* times) {
-    if(nh<0 || ng<0 || nh+ng<=0 || nh%Chunk || ng%Chunk || mode<0 || mode>6)
+    if(nh<0 || ng<0 || nh+ng<=0 || nh%Chunk || ng%Chunk || mode<0 || mode>7)
         return "invalid placement or mode";
     CUtensorMap hm{},gm{};
     if(mode && ((nh && encode(&hm,h,nh)!=CUDA_SUCCESS) ||
@@ -228,6 +263,7 @@ extern "C" const char* bench(int mode,B* q,B* h,B* g,int nh,int ng,float* tmp,fl
             case 3: case 5: RUN(3); break;
             case 4: RUN(4); break;
             case 6: RUN(6); break;
+            case 7: RUN(7); break;
         }
         #undef RUN
         merge<<<Heads,D,0,stream>>>(tmp,chunks,out);

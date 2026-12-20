@@ -26,6 +26,10 @@ lib.bench.argtypes = [I, P, P, P, I, I, P, P, P, I, c.POINTER(c.c_float)]
 lib.bench.restype = c.c_char_p
 rng = random.Random(113)
 names = plan["kernels"]
+# IDs are the ABI of dense.cu. A mode's position in a plan is NOT its launch ID.
+CUDA_ID = {"regular": 0, "tma_serial": 1, "tma_pipeline": 2, "serial_v1": 3,
+           "pipeline_v1": 4, "serial_v1_padded": 5, "pipeline_elect": 6,
+           "tma_split_16k": 7}
 lib.describe.argtypes = [I, c.POINTER(I)]
 lib.describe.restype = c.c_char_p
 
@@ -38,7 +42,7 @@ def save_resources():
                          "dynamic_shared_bytes", "max_blocks_per_sm", "theoretical_occupancy_pct"])
         for mode, name in enumerate(names):
             vals = (I * 4)()
-            error = lib.describe(mode, vals)
+            error = lib.describe(CUDA_ID[name], vals)
             if error:
                 raise RuntimeError(error.decode())
             occupancy = 100 * vals[3] * 128 / props.max_threads_per_multi_processor
@@ -52,10 +56,12 @@ def reference(q, kv):
     return torch.bmm(logits.softmax(-1), v).view(40, 128)
 
 
-def measure(q, kv, ref, pct, modes, pool):
+def measure(q, kv, ref, pct, modes, pool, checked, validate_all=False):
     n = kv.shape[2]
     ng = n * pct // 100
     nh = n - ng
+    if not 0 <= pct <= 100 or ng*100 != n*pct or ng%256 or nh%256:
+        raise ValueError(f"Unaligned placement: {ng}/{n} Grace tokens")
     torch.cuda.synchronize()
     torch.cuda.empty_cache()
     before = torch.cuda.mem_get_info()[0]
@@ -83,30 +89,46 @@ def measure(q, kv, ref, pct, modes, pool):
         torch.cuda.empty_cache()
         if pool.verified_pages(g) != pages:
             raise RuntimeError("Grace placement changed during packing")
+    payload = (h.nbytes if nh else 0, g.nbytes if ng else 0)
+    if (payload != (nh * 4096, ng * 4096) or sum(payload) != kv.nbytes
+            or any(t is not None and not t.is_contiguous() for t in (h, g))):
+        raise RuntimeError("Incorrect packed K/V layout or size")
     tmp = torch.empty((40, n//256, 130), device="cuda", dtype=torch.float32)
     result = torch.empty_like(ref, memory_format=torch.contiguous_format)
     args = (q.data_ptr(), h.data_ptr() if nh else None, g.data_ptr() if ng else None,
             nh, ng, tmp.data_ptr(), result.data_ptr(), torch.cuda.current_stream().cuda_stream)
+    def execute(mode, count):
+        times = (c.c_float * count)()
+        error = lib.bench(CUDA_ID[names[mode]], *args, count, times)
+        if error:
+            raise RuntimeError(error.decode())
+        # All comparisons happen after the CUDA end event. Each mode must
+        # preserve the same result across repetitions and memory locations.
+        torch.testing.assert_close(result, ref, atol=2e-4, rtol=2e-3)
+        observed = result.cpu()
+        if not torch.equal(checked.setdefault(mode, observed), observed):
+            raise RuntimeError(f"Output changed for {names[mode]}, Grace={pct}%")
+        return list(times)
+
     data = {}
     for mode in modes:
-        def execute(count):
-            times = (c.c_float * count)()
-            error = lib.bench(mode, *args, count, times)
-            if error:
-                raise RuntimeError(error.decode())
-            torch.testing.assert_close(result, ref, atol=2e-4, rtol=2e-3)
-            return list(times)
-        execute(plan["warmup"])
+        execute(mode, plan["warmup"])
         if plan["audit"] and plan["profile"]:
             # Exactly one post-warmup attention launch per mode and placement.
             # The ncu kernel-name filter excludes merge and the reference checks.
             with torch.cuda.nvtx.range("qwen_audit"):
-                times = execute(1)
+                times = execute(mode, 1)
         else:
-            times = execute(plan["iterations"])
+            times = execute(mode, plan["iterations"])
         if not all(math.isfinite(x) and x > 0 for x in times):
             raise RuntimeError("Invalid CUDA timing")
-        data[mode] = (times, (result-ref).abs().max().item(), pages, hbm_delta, grace_delta)
+        data[mode] = (times, (result-ref).abs().max().item(), pages, hbm_delta, grace_delta, *payload)
+    # The smoke winner need not be the full-run winner. Validate every possible
+    # Run 2 path once, outside recorded samples, on the same captured data.
+    if validate_all:
+        for mode in range(len(names)):
+            if mode not in modes:
+                execute(mode, 1)
     if ng and pool.verified_pages(g) != pages:
         raise RuntimeError("Grace page count changed")
     return data
@@ -116,7 +138,9 @@ def run(number, kernels, placements):
     groups = {}
     with (out / f"run{number}_raw.csv").open("w", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow(["tokens","prompt","grace_pct","kernel","iteration","ms","max_abs_error","grace_pages","hbm_delta_bytes","device_hbm_delta_during_grace_alloc_bytes"])
+        writer.writerow(["tokens","prompt","grace_pct","kernel","iteration","ms","max_abs_error",
+                         "grace_pages","hbm_delta_bytes","device_hbm_delta_during_grace_alloc_bytes",
+                         "kv_hbm_bytes","kv_grace_bytes"])
         for n in plan["lengths"]:
             for i in range(plan["prompts"]):
                 q, kv = torch.load(work / f"{n}-{i}.pt", map_location="cpu", weights_only=True)
@@ -125,20 +149,22 @@ def run(number, kernels, placements):
                     raise RuntimeError("Invalid capture")
                 q = q.cuda()
                 ref = reference(q, kv)
+                checked = {}
                 for pct in rng.sample(placements, len(placements)):
                     print(f"Run {number}: tokens={n} prompt={i} Grace={pct}%", flush=True)
                     pool = GracePool(work / "grace.so")
-                    data = measure(q, kv, ref, pct, rng.sample(kernels, len(kernels)), pool)
+                    data = measure(q, kv, ref, pct, rng.sample(kernels, len(kernels)), pool,
+                                   checked, validate_all=(number==2 and plan["smoke"]))
                     torch.cuda.synchronize()
                     gc.collect()
                     pool.close()
                     torch.cuda.empty_cache()
                     if pool.live_bytes():
                         raise RuntimeError("Grace allocation leak")
-                    for mode, (times, err, pages, delta, grace_delta) in data.items():
+                    for mode, (times, err, pages, delta, grace_delta, hb, gb) in data.items():
                         groups.setdefault((n,pct,mode), []).append(median(times))
                         for j, ms in enumerate(times):
-                            writer.writerow([n,i,pct,names[mode],j,ms,err,pages,delta,grace_delta])
+                            writer.writerow([n,i,pct,names[mode],j,ms,err,pages,delta,grace_delta,hb,gb])
                         print(number,n,i,pct,names[mode],round(median(times),5),"ms",flush=True)
                     f.flush()
     with (out / f"run{number}_summary.csv").open("w", newline="") as f:
@@ -152,8 +178,29 @@ def run(number, kernels, placements):
     return groups
 
 
-def audit_report(groups):
+def comparison_report(groups, filename, checks):
     # Ratios of paired medians avoid comparing unrelated prompts.
+    with (out / filename).open("w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["tokens", "grace_pct", "comparison", "candidate", "baseline",
+                         "median_paired_latency_change_pct", "candidate_wins", "pairs"])
+        for n in plan["lengths"]:
+            for pct in (0,100):
+                for label, candidate, baseline in checks:
+                    a = groups[n,pct,names.index(candidate)]
+                    b = groups[n,pct,names.index(baseline)]
+                    if len(a) != plan["prompts"] or len(b) != len(a):
+                        raise RuntimeError("Incomplete comparison")
+                    changes = [100*(x/y-1) for x,y in zip(a,b)]
+                    delta = median(changes)
+                    wins = sum(c<0 for c in changes)
+                    writer.writerow([n,pct,label,candidate,baseline,delta,wins,len(changes)])
+                    if label=="split_vs_serial":
+                        print(f"{n} tokens, Grace {pct}%: split vs serial {delta:+.2f}% latency,"
+                              f" split wins {wins}/{len(changes)}", flush=True)
+
+
+def audit_report(groups):
     checks = [
         ("v1_pipeline_vs_serial", "pipeline_v1", "serial_v1"),
         ("padding_only", "serial_v1_padded", "serial_v1"),
@@ -164,27 +211,17 @@ def audit_report(groups):
         ("pipeline_v2_vs_v1", "tma_pipeline", "pipeline_v1"),
         ("v2_pipeline_vs_serial", "tma_pipeline", "tma_serial"),
     ]
-    with (out / "audit.csv").open("w", newline="") as f:
-        writer = csv.writer(f)
-        writer.writerow(["tokens", "grace_pct", "comparison", "candidate", "baseline",
-                         "median_paired_latency_change_pct", "candidate_wins", "pairs"])
-        for n in plan["lengths"]:
-            for pct in (0,100):
-                for label, candidate, baseline in checks:
-                    a = groups[n,pct,names.index(candidate)]
-                    b = groups[n,pct,names.index(baseline)]
-                    if len(a) != plan["prompts"] or len(b) != len(a):
-                        raise RuntimeError("Incomplete audit comparison")
-                    changes = [100*(x/y-1) for x,y in zip(a,b)]
-                    writer.writerow([n,pct,label,candidate,baseline,median(changes),
-                                     sum(c<0 for c in changes),len(changes)])
+    comparison_report(groups, "audit.csv", checks)
 
 
 save_resources()
 first = run(1, list(range(len(names))), [0,100])
+if plan["profile"]:
+    sys.exit(0)  # Profiled times must never select the Run 2 kernel.
+comparison_report(first, "split_vs_serial.csv",
+                  [("split_vs_serial", "tma_split_16k", "tma_serial")])
 if plan["audit"]:
-    if not plan["profile"]:
-        audit_report(first)
+    audit_report(first)
     sys.exit(0)
 # Equal weight to each length and placement, independent of absolute latency.
 scores = {name: math.exp(sum(math.log(median(first[n,p,m])/median(first[n,p,0]))
