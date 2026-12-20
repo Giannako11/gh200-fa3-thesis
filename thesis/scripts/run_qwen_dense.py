@@ -16,6 +16,27 @@ def design(smoke):
                 kernels=["regular","tma_serial","tma_pipeline"], placement=[0,25,50,75,100])
 
 
+def logged(stage, command, out, env=None):
+    with (out / "run.txt").open("a", encoding="utf-8", buffering=1) as log:
+        def report(line):
+            print(line, file=log)
+            print(line, flush=True)
+
+        report(f"Starting {stage}")
+        try:
+            with sp.Popen(command, stdout=sp.PIPE, stderr=sp.STDOUT, text=True,
+                          errors="replace", env=env) as proc:
+                for line in proc.stdout:
+                    report(line.rstrip("\n"))
+                code = proc.wait()
+                report(f"{stage} exit code {code}")
+                if code:
+                    raise sp.CalledProcessError(code, command)
+        except BaseException as exc:
+            (out / "FAILED").write_text(f"{stage}: {exc}\n")
+            raise
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plan", action="store_true")
@@ -56,8 +77,8 @@ def main():
             raise RuntimeError("GPU busy. Retry on idle grace2.")
         label = "profile" if args.profile else ("smoke" if args.smoke else "full")
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        out = outputs / f"qwen_dense_{label}_{stamp}"
-        out.mkdir()
+        out = outputs / "after december" / f"qwen_dense_{label}_{stamp}"
+        out.mkdir(parents=True)
         print("Results:", out, flush=True)
         plan["commit"] = sp.check_output(["git","rev-parse","HEAD"], cwd=REPO, text=True).strip()
         plan["cuda_home"] = str(cuda)
@@ -70,17 +91,17 @@ def main():
             raise RuntimeError("Review updated Grace allocator budget")
         (work / "alloc.cpp").write_text(alloc.replace(old, old.replace("128", "512")))
         flags = [cuda/"bin/nvcc","-std=c++17","-O3","--shared","--cudart=shared","-Xcompiler=-fPIC,-pthread"]
-        sp.run([*flags,work/"alloc.cpp","-o",work/"grace.so"], env=env, check=True)
-        sp.run([*flags,"-arch=sm_90a","-lineinfo","-diag-suppress=20054",src/"dense.cu",
-                "-lcuda","-o",work/"dense.so"], env=env, check=True)
+        logged("allocator build", [*flags,work/"alloc.cpp","-o",work/"grace.so"], out, env)
+        logged("kernel build", [*flags,"-arch=sm_90a","-lineinfo","-diag-suppress=20054",src/"dense.cu",
+                        "-lcuda","-o",work/"dense.so"], out, env)
         bind = ["numactl","--cpunodebind=0","--membind=0"]
-        sp.run([*bind,sys.executable,"-u",src/"capture.py",out,work], check=True)
+        logged("capture", [*bind,sys.executable,"-u",src/"capture.py",out,work], out)
         profile = []
         if args.profile:
             profile = ["ncu", "--kernel-name-base", "demangled", "--kernel-name",
                        "regex:attention<2>", "--launch-count", "1", "--set", "full",
                        "--export", str(out / "pipeline")]
-        sp.run([*bind,*profile,python,"-u",src/"replay.py",out,work], env=env, check=True)
+        logged("replay", [*bind,*profile,python,"-u",src/"replay.py",out,work], out, env)
         print("Completed:", out, flush=True)
 
 

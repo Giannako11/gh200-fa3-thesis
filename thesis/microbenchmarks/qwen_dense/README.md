@@ -49,7 +49,10 @@ and verifies Grace page placement before and after timing.
 
 ## Results
 
-See thesis/outputs/qwen_dense_{smoke,full}_UTC/. Require SUCCESS.
+See `thesis/outputs/after december/qwen_dense_{smoke,full}_UTC/`. Require SUCCESS.
+Build, capture and replay output is saved to run.txt. FAILED identifies a failed subprocess.
+The device-wide free HBM change during Grace allocation is diagnostic only.
+Placement checks use the tensor pointer, live pool bytes and verified NUMA pages.
 Raw CSV files include event times, errors, page counts and the observed
 HBM allocation delta (may include allocator rounding). Summary CSV files
 report logical KV MiB and median and quartiles across prompt medians.

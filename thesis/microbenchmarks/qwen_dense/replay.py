@@ -47,18 +47,24 @@ def measure(q, kv, ref, pct, modes, pool):
     if nh and not pool.is_hbm(h):
         raise RuntimeError("Invalid HBM pointer")
     g = None
-    pages = 0
+    pages = grace_delta = 0
     if ng:
         g = pool.empty_on_grace((2, 8, ng, 128), dtype=torch.bfloat16)
-        if torch.cuda.mem_get_info()[0] != after_hbm:
-            raise RuntimeError("Grace allocation changed HBM usage")
+        # mem_get_info reports device-wide free bytes, not this tensor's residency.
+        grace_delta = after_hbm - torch.cuda.mem_get_info()[0]
+        if grace_delta:
+            print(f"Device-wide HBM delta during Grace allocation: {grace_delta} bytes", flush=True)
+        page_size = os.sysconf("SC_PAGE_SIZE")
+        pages = pool.verified_pages(g)
+        if (pages <= 0 or pages * page_size != g.nbytes or pool.is_hbm(g)
+                or pool.live_bytes() < g.nbytes):
+            raise RuntimeError(f"Invalid Grace placement: {pages} pages for {g.nbytes} bytes")
         # Write via a CUDA kernel to ATS memory, outside timing.
         torch.mul(kv[:, :, nh:].contiguous().cuda(), 1, out=g)
         torch.cuda.synchronize()
         torch.cuda.empty_cache()
-        pages = pool.verified_pages(g)
-        if pages != g.nbytes // os.sysconf("SC_PAGE_SIZE") or pool.is_hbm(g):
-            raise RuntimeError("Invalid Grace placement")
+        if pool.verified_pages(g) != pages:
+            raise RuntimeError("Grace placement changed during packing")
     tmp = torch.empty((40, n//256, 130), device="cuda", dtype=torch.float32)
     result = torch.empty_like(ref, memory_format=torch.contiguous_format)
     args = (q.data_ptr(), h.data_ptr() if nh else None, g.data_ptr() if ng else None,
@@ -76,7 +82,7 @@ def measure(q, kv, ref, pct, modes, pool):
         times = execute(plan["iterations"])
         if not all(math.isfinite(x) and x > 0 for x in times):
             raise RuntimeError("Invalid CUDA timing")
-        data[mode] = (times, (result-ref).abs().max().item(), pages, hbm_delta)
+        data[mode] = (times, (result-ref).abs().max().item(), pages, hbm_delta, grace_delta)
     if ng and pool.verified_pages(g) != pages:
         raise RuntimeError("Grace page count changed")
     return data
@@ -86,7 +92,7 @@ def run(number, kernels, placements):
     groups = {}
     with (out / f"run{number}_raw.csv").open("w", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow(["tokens","prompt","grace_pct","kernel","iteration","ms","max_abs_error","grace_pages","hbm_delta_bytes"])
+        writer.writerow(["tokens","prompt","grace_pct","kernel","iteration","ms","max_abs_error","grace_pages","hbm_delta_bytes","device_hbm_delta_during_grace_alloc_bytes"])
         for n in plan["lengths"]:
             for i in range(plan["prompts"]):
                 q, kv = torch.load(work / f"{n}-{i}.pt", map_location="cpu", weights_only=True)
@@ -96,6 +102,7 @@ def run(number, kernels, placements):
                 q = q.cuda()
                 ref = reference(q, kv)
                 for pct in rng.sample(placements, len(placements)):
+                    print(f"Run {number}: tokens={n} prompt={i} Grace={pct}%", flush=True)
                     pool = GracePool(work / "grace.so")
                     data = measure(q, kv, ref, pct, rng.sample(kernels, len(kernels)), pool)
                     torch.cuda.synchronize()
@@ -104,10 +111,10 @@ def run(number, kernels, placements):
                     torch.cuda.empty_cache()
                     if pool.live_bytes():
                         raise RuntimeError("Grace allocation leak")
-                    for mode, (times, err, pages, delta) in data.items():
+                    for mode, (times, err, pages, delta, grace_delta) in data.items():
                         groups.setdefault((n,pct,mode), []).append(median(times))
                         for j, ms in enumerate(times):
-                            writer.writerow([n,i,pct,names[mode],j,ms,err,pages,delta])
+                            writer.writerow([n,i,pct,names[mode],j,ms,err,pages,delta,grace_delta])
                         print(number,n,i,pct,names[mode],round(median(times),5),"ms",flush=True)
                     f.flush()
     with (out / f"run{number}_summary.csv").open("w", newline="") as f:
