@@ -1,0 +1,30 @@
+{
+  "lengths": [
+    16384,
+    32768,
+    65536
+  ],
+  "prompts": 5,
+  "warmup": 10,
+  "iterations": 30,
+  "layer": 32,
+  "tile": [
+    32,
+    32
+  ],
+  "kernels": [
+    "regular",
+    "tma_serial",
+    "tma_pipeline"
+  ],
+  "placement": [
+    0,
+    25,
+    50,
+    75,
+    100
+  ],
+  "profile": false,
+  "commit": "5828f42f3642ce8485d91bde8dcedf2b11161b1c",
+  "cuda_home": "/usr/local/cuda-13.0"
+}

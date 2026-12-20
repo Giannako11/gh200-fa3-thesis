@@ -1,0 +1,166 @@
+{
+  "checkpoint": {
+    "folder": "/local/ggiannak/models/huggingface/models--Qwen--Qwen2.5-32B-Instruct/snapshots/5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd",
+    "revision": "5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd",
+    "files": [
+      {
+        "name": "model-00001-of-00017.safetensors",
+        "bytes": 3916539832,
+        "mtime_ns": 1792540495987633968
+      },
+      {
+        "name": "model-00002-of-00017.safetensors",
+        "bytes": 3900847496,
+        "mtime_ns": 1792540442769260916
+      },
+      {
+        "name": "model-00003-of-00017.safetensors",
+        "bytes": 3900847480,
+        "mtime_ns": 1792540463850408645
+      },
+      {
+        "name": "model-00004-of-00017.safetensors",
+        "bytes": 3900847544,
+        "mtime_ns": 1792540485951563588
+      },
+      {
+        "name": "model-00005-of-00017.safetensors",
+        "bytes": 3900847544,
+        "mtime_ns": 1792540380484824834
+      },
+      {
+        "name": "model-00006-of-00017.safetensors",
+        "bytes": 3900847544,
+        "mtime_ns": 1792540366985730405
+      },
+      {
+        "name": "model-00007-of-00017.safetensors",
+        "bytes": 3900847544,
+        "mtime_ns": 1792540355981653449
+      },
+      {
+        "name": "model-00008-of-00017.safetensors",
+        "bytes": 3900847544,
+        "mtime_ns": 1792540502850682105
+      },
+      {
+        "name": "model-00009-of-00017.safetensors",
+        "bytes": 3900847544,
+        "mtime_ns": 1792540554281043017
+      },
+      {
+        "name": "model-00010-of-00017.safetensors",
+        "bytes": 3900847544,
+        "mtime_ns": 1792540556311057269
+      },
+      {
+        "name": "model-00011-of-00017.safetensors",
+        "bytes": 3900847544,
+        "mtime_ns": 1792540632458592205
+      },
+      {
+        "name": "model-00012-of-00017.safetensors",
+        "bytes": 3900847544,
+        "mtime_ns": 1792540651326724846
+      },
+      {
+        "name": "model-00013-of-00017.safetensors",
+        "bytes": 3900847544,
+        "mtime_ns": 1792540677221906942
+      },
+      {
+        "name": "model-00014-of-00017.safetensors",
+        "bytes": 3900847544,
+        "mtime_ns": 1792540681777938986
+      },
+      {
+        "name": "model-00015-of-00017.safetensors",
+        "bytes": 3900847544,
+        "mtime_ns": 1792540702848087206
+      },
+      {
+        "name": "model-00016-of-00017.safetensors",
+        "bytes": 3900847544,
+        "mtime_ns": 1792540702976088107
+      },
+      {
+        "name": "model-00017-of-00017.safetensors",
+        "bytes": 3098588976,
+        "mtime_ns": 1792540702918087699
+      },
+      {
+        "name": "config.json",
+        "bytes": 663,
+        "mtime_ns": 1792540194835529102,
+        "sha256": "9c6772f138ef9e5b3d1c18f2c87e451bbc01f5f1a4eabb36f9bf4f53829b903e"
+      },
+      {
+        "name": "tokenizer.json",
+        "bytes": 7031645,
+        "mtime_ns": 1795157341863495600,
+        "sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+      },
+      {
+        "name": "tokenizer_config.json",
+        "bytes": 7305,
+        "mtime_ns": 1795157342007496560,
+        "sha256": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"
+      },
+      {
+        "name": "model.safetensors.index.json",
+        "bytes": 63248,
+        "mtime_ns": 1792540195424533200,
+        "sha256": "0183543f2e6e40d3d1e863ed0b2a8c9cdaf2ee4045ce724a45cea30e9995a0af"
+      },
+      {
+        "name": "generation_config.json",
+        "bytes": 242,
+        "mtime_ns": 1792540715174173934,
+        "sha256": "ea35dfb6fc5051b01114f9b995820d55dab01ed33ee490f6378b442af82c09f9"
+      }
+    ],
+    "config_source": "local_checkpoint_with_explicit_runtime_yarn4",
+    "baseline_success_claimed": false
+  },
+  "config": {
+    "architectures": [
+      "Qwen2ForCausalLM"
+    ],
+    "attention_dropout": 0.0,
+    "bos_token_id": 151643,
+    "eos_token_id": 151645,
+    "hidden_act": "silu",
+    "hidden_size": 5120,
+    "initializer_range": 0.02,
+    "intermediate_size": 27648,
+    "max_position_embeddings": 131072,
+    "max_window_layers": 70,
+    "model_type": "qwen2",
+    "num_attention_heads": 40,
+    "num_hidden_layers": 64,
+    "num_key_value_heads": 8,
+    "rms_norm_eps": 1e-06,
+    "rope_theta": 1000000.0,
+    "sliding_window": 131072,
+    "tie_word_embeddings": false,
+    "torch_dtype": "bfloat16",
+    "transformers_version": "4.43.1",
+    "use_cache": true,
+    "use_sliding_window": false,
+    "vocab_size": 152064,
+    "rope_scaling": {
+      "rope_type": "yarn",
+      "factor": 4.0,
+      "original_max_position_embeddings": 32768
+    }
+  },
+  "torch": "2.11.0+cu128",
+  "inputs": [
+    {
+      "n": 4096,
+      "prompt": 0,
+      "source_id": "66f17aab821e116aacb2772d",
+      "sha256": "4049432b18460a70e409d9355788ef7cde7424166fe0f05753b17f91168e53fe"
+    }
+  ]
+}
