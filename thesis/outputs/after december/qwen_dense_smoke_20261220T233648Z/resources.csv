@@ -1,0 +1,5 @@
+kernel,registers_per_thread,static_shared_bytes,dynamic_shared_bytes,max_blocks_per_sm,theoretical_occupancy_pct
+regular,32,17036,0,12,75.0
+tma_serial,32,17044,0,12,75.0
+tma_pipeline,31,33436,0,6,37.5
+tma_split_16k,30,17052,0,12,75.0

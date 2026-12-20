@@ -1,0 +1,11 @@
+{
+  "torch": "2.11.0+thesis",
+  "gpu": "NVIDIA GH200 480GB",
+  "scores": {
+    "regular": 1.0,
+    "tma_serial": 0.8784323334311354,
+    "tma_pipeline": 0.9405771220756407,
+    "tma_split_16k": 0.8750445304112514
+  },
+  "winner": "tma_split_16k"
+}

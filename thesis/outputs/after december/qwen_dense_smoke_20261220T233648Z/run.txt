@@ -1,0 +1,67 @@
+Starting allocator build
+allocator build exit code 0
+Starting kernel build
+kernel build exit code 0
+Starting capture
+Loading local Qwen: /local/ggiannak/models/huggingface/models--Qwen--Qwen2.5-32B-Instruct/snapshots/5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd
+
+Loading checkpoint shards:   0%|          | 0/17 [00:00<?, ?it/s]
+Loading checkpoint shards:   6%|▌         | 1/17 [00:00<00:05,  2.70it/s]
+Loading checkpoint shards:  12%|█▏        | 2/17 [00:00<00:05,  2.68it/s]
+Loading checkpoint shards:  18%|█▊        | 3/17 [00:01<00:05,  2.67it/s]
+Loading checkpoint shards:  24%|██▎       | 4/17 [00:01<00:04,  2.67it/s]
+Loading checkpoint shards:  29%|██▉       | 5/17 [00:01<00:04,  2.67it/s]
+Loading checkpoint shards:  35%|███▌      | 6/17 [00:02<00:04,  2.67it/s]
+Loading checkpoint shards:  41%|████      | 7/17 [00:02<00:03,  2.67it/s]
+Loading checkpoint shards:  47%|████▋     | 8/17 [00:02<00:03,  2.68it/s]
+Loading checkpoint shards:  53%|█████▎    | 9/17 [00:03<00:02,  2.68it/s]
+Loading checkpoint shards:  59%|█████▉    | 10/17 [00:03<00:02,  2.68it/s]
+Loading checkpoint shards:  65%|██████▍   | 11/17 [00:04<00:02,  2.68it/s]
+Loading checkpoint shards:  71%|███████   | 12/17 [00:04<00:01,  2.69it/s]
+Loading checkpoint shards:  76%|███████▋  | 13/17 [00:04<00:01,  2.69it/s]
+Loading checkpoint shards:  82%|████████▏ | 14/17 [00:05<00:01,  2.69it/s]
+Loading checkpoint shards:  88%|████████▊ | 15/17 [00:05<00:00,  2.70it/s]
+Loading checkpoint shards:  94%|█████████▍| 16/17 [00:05<00:00,  2.70it/s]
+Loading checkpoint shards: 100%|██████████| 17/17 [00:06<00:00,  2.88it/s]
+Loading checkpoint shards: 100%|██████████| 17/17 [00:06<00:00,  2.72it/s]
+Capturing 4096 0
+capture exit code 0
+Starting replay
+regular max blocks/SM 12 theoretical occupancy 75.0 %
+tma_serial max blocks/SM 12 theoretical occupancy 75.0 %
+tma_pipeline max blocks/SM 6 theoretical occupancy 37.5 %
+tma_split_16k max blocks/SM 12 theoretical occupancy 75.0 %
+Run 1: tokens=4096 prompt=0 Grace=0%
+1 4096 0 0 regular 0.05571 ms
+1 4096 0 0 tma_serial 0.04515 ms
+1 4096 0 0 tma_pipeline 0.04413 ms
+1 4096 0 0 tma_split_16k 0.04339 ms
+Run 1: tokens=4096 prompt=0 Grace=100%
+grace_alloc ptr=0xe404b2960000 bytes=16777216 pages=256 live=16842751
+grace_free ptr=0xe404b2960000 bytes=16777216 live=0
+1 4096 0 100 tma_split_16k 0.42899 ms
+1 4096 0 100 regular 0.36365 ms
+1 4096 0 100 tma_pipeline 0.42986 ms
+1 4096 0 100 tma_serial 0.42454 ms
+4096 tokens, Grace 0%: split vs serial -3.90% latency, split wins 1/1
+4096 tokens, Grace 100%: split vs serial +1.05% latency, split wins 0/1
+Run 2 kernel: tma_split_16k
+Run 2: tokens=4096 prompt=0 Grace=25%
+grace_alloc ptr=0xe4044e1e0000 bytes=20971520 pages=320 live=21037055
+grace_free ptr=0xe4044e1e0000 bytes=20971520 live=0
+2 4096 0 25 tma_split_16k 0.11187 ms
+Run 2: tokens=4096 prompt=0 Grace=50%
+grace_alloc ptr=0xc30cd2380000 bytes=20971520 pages=320 live=21037055
+grace_free ptr=0xc30cd2380000 bytes=20971520 live=0
+2 4096 0 50 tma_split_16k 0.21494 ms
+Run 2: tokens=4096 prompt=0 Grace=100%
+grace_alloc ptr=0xc30cd2380000 bytes=16777216 pages=256 live=16842751
+grace_free ptr=0xc30cd2380000 bytes=16777216 live=0
+2 4096 0 100 tma_split_16k 0.42618 ms
+Run 2: tokens=4096 prompt=0 Grace=75%
+grace_alloc ptr=0xc30cd2380000 bytes=12582912 pages=192 live=12648447
+grace_free ptr=0xc30cd2380000 bytes=12582912 live=0
+2 4096 0 75 tma_split_16k 0.32074 ms
+Run 2: tokens=4096 prompt=0 Grace=0%
+2 4096 0 0 tma_split_16k 0.04454 ms
+replay exit code 0

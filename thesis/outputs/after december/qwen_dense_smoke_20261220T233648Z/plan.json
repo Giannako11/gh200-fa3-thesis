@@ -1,0 +1,32 @@
+{
+  "lengths": [
+    4096
+  ],
+  "prompts": 1,
+  "warmup": 2,
+  "iterations": 5,
+  "layer": 32,
+  "tile": [
+    32,
+    32
+  ],
+  "kernels": [
+    "regular",
+    "tma_serial",
+    "tma_pipeline",
+    "tma_split_16k"
+  ],
+  "smoke": true,
+  "placement": [
+    0,
+    25,
+    50,
+    75,
+    100
+  ],
+  "profile": false,
+  "kernel_revision": "split-kv-v3",
+  "audit": false,
+  "commit": "9381d99d47d47b4c3c1ef5a6d317a2761976781a",
+  "cuda_home": "/usr/local/cuda-13.0"
+}

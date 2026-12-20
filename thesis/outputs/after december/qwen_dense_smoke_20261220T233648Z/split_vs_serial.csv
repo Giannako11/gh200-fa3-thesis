@@ -1,0 +1,3 @@
+tokens,grace_pct,comparison,candidate,baseline,median_paired_latency_change_pct,candidate_wins,pairs
+4096,0,split_vs_serial,tma_split_16k,tma_serial,-3.89794955578191,1,1
+4096,100,split_vs_serial,tma_split_16k,tma_serial,1.0477115557776084,0,1

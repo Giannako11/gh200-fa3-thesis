@@ -1,0 +1,7 @@
+tokens,grace_pct,comparison,candidate,baseline,median_paired_latency_change_pct,candidate_wins,pairs
+16384,0,split_vs_serial,tma_split_16k,tma_serial,-1.5143858103801033,5,5
+16384,100,split_vs_serial,tma_split_16k,tma_serial,0.26364779751693046,0,5
+32768,0,split_vs_serial,tma_split_16k,tma_serial,-0.8563977072811646,5,5
+32768,100,split_vs_serial,tma_split_16k,tma_serial,-0.35587977435754814,5,5
+65536,0,split_vs_serial,tma_split_16k,tma_serial,0.633956507197686,0,5
+65536,100,split_vs_serial,tma_split_16k,tma_serial,-0.24707924022345784,5,5
