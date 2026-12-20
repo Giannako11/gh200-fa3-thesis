@@ -52,7 +52,7 @@
    host-backed tensor returned correct results. Stream lifetime, release,
    and bounded OOM recovery also passed.
 
-   See [GH200 results](outputs/torch_host_malloc_20261107T171406Z_o7jc7yft/summary.md)
+   See [GH200 results](outputs/torch_host_malloc_20261107T171406Z_o7jc7yft_B_host_malloc/summary.md)
    and [implementation notes](pytorch_host_malloc/README.md).
 
 3. Add a custom allocator for selected CUDA tensors in PyTorch. ----- `completed` (15.11.26)
@@ -65,7 +65,7 @@
    Pool teardown invoked the custom free callback and returned live bytes to zero.
 
    See [step 3 instructions](pytorch_custom_alloc/README.md) and
-   [GH200 results](outputs/torch_custom_alloc_20261115T182058Z_qduryofk/result.json).
+   [GH200 results](outputs/torch_custom_alloc_20261115T182058Z_qduryofk_C_custom_alloc/result.json).
 
    Follow-up — block-sparse decode placement: `completed` (15.11.26).
    The benchmark compares the same direct-read CUDA attention path with K/V
@@ -75,11 +75,11 @@
 
    The full run passed 240/240 samples and verified a 32 MiB HBM saving,
    with 2.82–5.24× higher decode latency for all-Grace K/V in this workload.
-   [Results](outputs/sparse_attention_placement_20261115T185926Z_36wtnrid/summary.md).
+   [Results](outputs/sparse_attention_placement_20261115T185926Z_36wtnrid_Sparse_KV/summary.md).
 
    Mixed K/V placement: `completed` (16.11.26). Both the smoke and full runs
    passed on GH200. The full run recorded 280/280 samples across seven layouts,
    reading the same 64 of 128 blocks from a 64 MiB K/V cache.
    With the same 32 MiB HBM saving, median decode time was 28.24, 94.34 and
    138.86 µs when 0, 32 and 64 active blocks were read from Grace, respectively.
-   [Full results](outputs/sparse_attention_mixed_20261115T220837Z_va6lhsqu/summary.md).
+   [Full results](outputs/sparse_attention_mixed_20261115T220837Z_va6lhsqu_Sparse_Mixed_KV/summary.md).

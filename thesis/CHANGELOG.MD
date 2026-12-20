@@ -40,14 +40,14 @@
 - With 32 MiB of HBM saved in each layout, keeping all active blocks in HBM
   took 28.24 µs, splitting active blocks evenly took 94.34 µs, and keeping
   all active blocks in Grace took 138.86 µs. The block list was fixed.
-- Results: [full mixed-placement run](outputs/sparse_attention_mixed_20261115T220837Z_va6lhsqu/summary.md).
+- Results: [full mixed-placement run](outputs/sparse_attention_mixed_20261115T220837Z_va6lhsqu_Sparse_Mixed_KV/summary.md).
 
 ## 2026-11-15 — Sparse attention K/V placement
 
 - The all-HBM vs. all-Grace benchmark passed on GH200. Moving the K/V cache
   saved 32 MiB of HBM. Grace-backed decode latency was 2.82–5.24× higher,
   depending on the number of blocks read. All 240 full-run samples are
-  [recorded here](outputs/sparse_attention_placement_20261115T185926Z_36wtnrid/summary.md).
+  [recorded here](outputs/sparse_attention_placement_20261115T185926Z_36wtnrid_Sparse_KV/summary.md).
 - Added mixed K/V placement with 64 of 128 blocks read in every layout.
 
 ## 2026-11-15 — Step 3: selective CUDA tensor allocation completed
@@ -60,7 +60,7 @@
 - Adding the two inputs on the GPU produced 12 in every output element.
   Pool teardown called `grace_free` for the allocated pointer and live bytes
   returned to zero.
-- Results: [GH200 validation](outputs/torch_custom_alloc_20261115T182058Z_qduryofk/result.json).
+- Results: [GH200 validation](outputs/torch_custom_alloc_20261115T182058Z_qduryofk_C_custom_alloc/result.json).
 - Follow-up: test placement of selected sparse attention buffers in Grace DRAM.
 
 ## 2026-11-07 — Step 2: GH200 runtime validation completed
@@ -68,7 +68,7 @@
 - Built stock and patched PyTorch from source and passed all 16 GH200 runtime
   checks. The 32 MiB host-backed allocation had all 512 pages on CPU NUMA
   node 0, with no increase in HBM use. GPU arithmetic returned correct results.
-- Results: [GH200 validation summary](outputs/torch_host_malloc_20261107T171406Z_o7jc7yft/summary.md).
+- Results: [GH200 validation summary](outputs/torch_host_malloc_20261107T171406Z_o7jc7yft_B_host_malloc/summary.md).
 
 ## 2026-11-06 — Source-build disk thresholds
 
@@ -117,7 +117,7 @@
 - The `mbind` request failed with `errno=22`, but the page-location checks
   and the data comparisons passed. --> probably irrelevant for now FLAG this 
   in case theres a problem (could be a bug with passing 0 max nodes)
-- Results: `thesis/outputs/tma_cpu_20261030T123257_533342Z/`.
+- Results: `thesis/outputs/tma_cpu_20261030T123257_533342Z_A_regular_vs_TMA/`.
 - Next: fix the `maxnode` argument and rerun as said before. 
 
 ## 2026-11-02 — TMA benchmark template

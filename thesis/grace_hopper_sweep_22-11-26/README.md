@@ -17,9 +17,11 @@ a same-day run. Use `--date DD-MM-YY` for an explicit date or resume the
 existing output by passing its exact path:
 
 ```bash
-bash thesis/scripts/run_grace_hopper_sweep_22-11-26.sh --resume thesis/outputs/grace_hopper_sweep_22-11-26
-bash thesis/scripts/run_grace_hopper_sweep_22-11-26.sh --plots-only thesis/outputs/grace_hopper_sweep_22-11-26
+bash thesis/scripts/run_grace_hopper_sweep_22-11-26.sh --resume thesis/outputs/grace_hopper_sweep_DD-MM-YY
+bash thesis/scripts/run_grace_hopper_sweep_22-11-26.sh --plots-only thesis/outputs/grace_hopper_sweep_22-11-26_Grace_Hopper_Qwen_Offload
 ```
+
+Replace DD-MM-YY with the run date. The completed 22 November run was renamed after recording. Its original source is available at commit b8cb064d for exact-source resume checks.
 
 `--model-dir` and `--prompts-dir` override local discovery on a new run.
 The manifest checks the checkpoint, prompts, software, machine and source

@@ -892,7 +892,7 @@ def main():
     parser.add_argument("--resume", type=Path, metavar="RUN_FOLDER")
     parser.add_argument("--date", help="Default: current Athens date, dd-mm-yy")
     parser.add_argument("--prompts-dir", type=Path,
-                        default=OUTPUTS / "qwen_sparsity_full_20261120T065200Z_j5sb85h7/prompts",
+                        default=OUTPUTS / "qwen_sparsity_full_20261120T065200Z_j5sb85h7_Qwen_MLP_Sparsity/prompts",
                         help="Existing Qwen sparsity prompts/ directory containing index.json")
     parser.add_argument("--model-dir", type=Path, help="Existing local checkpoint directory")
     parser.add_argument("--cache-dir", type=Path, default=Path.home() / "models/huggingface")
