@@ -1,0 +1,88 @@
+"""Run from the fa3 environment. Replay uses the existing stock PyTorch build."""
+import argparse
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+import subprocess as sp
+import sys
+import tempfile
+
+
+def design(smoke):
+    return dict(lengths=[4096] if smoke else [16384,32768,65536],
+                prompts=1 if smoke else 5, warmup=2 if smoke else 10,
+                iterations=5 if smoke else 30, layer=32, tile=[32,32],
+                kernels=["regular","tma_serial","tma_pipeline"], placement=[0,25,50,75,100])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--plan", action="store_true")
+    parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--profile", action="store_true", help="Nsight Compute diagnostic, smoke only")
+    parser.add_argument("--root", type=Path, help="Existing thesis_host_malloc directory")
+    args = parser.parse_args()
+    if args.profile and not args.smoke:
+        parser.error("--profile requires --smoke, never use profiled timings for selection")
+    plan = design(args.smoke)
+    plan["profile"] = args.profile
+    print(json.dumps(plan, indent=2), flush=True)
+    if args.plan:
+        return
+    import fcntl
+    from torch_host_malloc_common import (REPO, TORCH_COMMIT, default_root, cuda_home,
+                                          runtime_environment, write_json)
+    thesis = REPO / "thesis"
+    src = thesis / "microbenchmarks/qwen_dense"
+    root = args.root or default_root()
+    build = json.loads((root / "manifest.json").read_text())
+    if (build["upstream"] != TORCH_COMMIT or
+            json.loads((root / "build_status.json").read_text())["state"] != "complete"):
+        raise RuntimeError("Need completed stock PyTorch build")
+    python = Path(build["wheels"]["stock"]["python"]).resolve(strict=True)
+    cuda = cuda_home(build["cuda_home"])
+    os.environ.setdefault("CUDA_VISIBLE_DEVICES", "0")
+    os.environ["THESIS_SWEEP_ROOT"] = str(REPO)
+    env = runtime_environment(cuda)
+    outputs = thesis / "outputs"
+    outputs.mkdir(exist_ok=True)
+    with (outputs / ".tma_sweep.lock").open("a") as lock, tempfile.TemporaryDirectory(
+            prefix="qwen_dense_", dir=root) as tmp:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        work = Path(tmp)
+        if sp.check_output(["nvidia-smi","--query-compute-apps=pid","--format=csv,noheader"],
+                           text=True).strip():
+            raise RuntimeError("GPU busy. Retry on idle grace2.")
+        label = "profile" if args.profile else ("smoke" if args.smoke else "full")
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        out = outputs / f"qwen_dense_{label}_{stamp}"
+        out.mkdir()
+        print("Results:", out, flush=True)
+        plan["commit"] = sp.check_output(["git","rev-parse","HEAD"], cwd=REPO, text=True).strip()
+        plan["cuda_home"] = str(cuda)
+        write_json(out / "plan.json", plan)
+        (out / "gpu.txt").write_bytes(sp.check_output(["nvidia-smi"]))
+        # Private build copy: full 64K BF16 K+V needs 256 MiB plus allocator rounding.
+        alloc = (thesis / "pytorch_custom_alloc/grace_allocator.cpp").read_text()
+        old = "constexpr size_t budget = 128 * 1024 * 1024;"
+        if alloc.count(old) != 1:
+            raise RuntimeError("Review updated Grace allocator budget")
+        (work / "alloc.cpp").write_text(alloc.replace(old, old.replace("128", "512")))
+        flags = [cuda/"bin/nvcc","-std=c++17","-O3","--shared","--cudart=shared","-Xcompiler=-fPIC,-pthread"]
+        sp.run([*flags,work/"alloc.cpp","-o",work/"grace.so"], env=env, check=True)
+        sp.run([*flags,"-arch=sm_90a","-lineinfo","-diag-suppress=20054",src/"dense.cu",
+                "-lcuda","-o",work/"dense.so"], env=env, check=True)
+        bind = ["numactl","--cpunodebind=0","--membind=0"]
+        sp.run([*bind,sys.executable,"-u",src/"capture.py",out,work], check=True)
+        profile = []
+        if args.profile:
+            profile = ["ncu", "--kernel-name-base", "demangled", "--kernel-name",
+                       "regex:attention<2>", "--launch-count", "1", "--set", "full",
+                       "--export", str(out / "pipeline")]
+        sp.run([*bind,*profile,python,"-u",src/"replay.py",out,work], env=env, check=True)
+        print("Completed:", out, flush=True)
+
+
+if __name__ == "__main__":
+    main()
