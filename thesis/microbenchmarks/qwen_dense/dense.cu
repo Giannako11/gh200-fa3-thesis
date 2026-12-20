@@ -3,6 +3,7 @@
 #include <cuda_runtime.h>
 #include <cuda_bf16.h>
 #include <cuda/barrier>
+#include <cstddef>
 #include <utility>
 #include <cstdio>
 
@@ -22,11 +23,16 @@ __device__ __forceinline__ Barrier::arrival_token issue(
     return cuda::device::barrier_arrive_tx(bar,1,sizeof(Stage));
 }
 
-template<int Mode> // 0 regular, 1 immediately wait, 2 prefetch into alternating stages
+// 0/1/2 = regular, serial, primed pipeline. Audit controls: 3/4 reproduce
+// the original serial/pipeline, 5 launches 3 with padding, 6 changes only
+// issuer election in 4. All variants share the same arithmetic and layout.
+template<int Mode>
 __global__ void attention(const B* q, const B* h, const B* g, int nh, int ng,
                            const __grid_constant__ CUtensorMap hm,
                            const __grid_constant__ CUtensorMap gm, float* partial) {
-    constexpr int Stages=Mode==2 ? 2 : 1;
+    constexpr bool Serial=Mode==1 || Mode==3;
+    constexpr bool Late=Mode==4 || Mode==6;
+    constexpr int Stages=(Late || Mode==2) ? 2 : 1;
     __shared__ Stage buf[Stages];
     __shared__ Barrier bars[Stages];
     __shared__ float score[T], scale, maximum, denom;
@@ -47,9 +53,25 @@ __global__ void attention(const B* q, const B* h, const B* g, int nh, int ng,
         }
     }
     __syncthreads();
-    Barrier::arrival_token token;
-    if constexpr(Mode==2)
-        if(d==0) token=issue(buf[0],map,row,length,bars[0]);
+    // Keep the elected lane fixed for both arrival and wait. The uniform
+    // warp predicate lets nvcc lower the eight copies without lane peeling.
+    bool issuer=d==0;
+    if constexpr(Mode==1 || Mode==2 || Mode==6) {
+        unsigned warp=__shfl_sync(0xffffffffu,threadIdx.x/32,0);
+        // CUDA 13.0 ships the PTX instruction but not the C++ wrapper.
+        unsigned elected;
+        asm volatile("{ .reg .pred p; elect.sync _|p, 0xffffffff; "
+                     "selp.u32 %0, 1, 0, p; }" : "=r"(elected));
+        issuer=warp==0 && elected;
+    }
+    Barrier::arrival_token token, second;
+    if constexpr(Late || Mode==2) {
+        if(issuer) {
+            token=issue(buf[0],map,row,length,bars[0]);
+            if constexpr(Mode==2)
+                second=issue(buf[1],map,row+T,length,bars[1]);
+        }
+    }
 
     #pragma unroll 1
     for(int step=0;step<Chunk/T;step++) {
@@ -62,12 +84,17 @@ __global__ void attention(const B* q, const B* h, const B* g, int nh, int ng,
                 b.tile[0][d/T][r][d%T]=src[offset];
                 b.tile[1][d/T][r][d%T]=src[offset+KV*length*D];
             }
-        } else if(d==0) {
-            if constexpr(Mode==1) token=issue(b,map,row+step*T,length,bars[s]);
-            bars[s].wait(std::move(token));
-            if constexpr(Mode==2)
-                if(step+1<Chunk/T)
-                    token=issue(buf[1-s],map,row+(step+1)*T,length,bars[1-s]);
+        } else if(issuer) {
+            if constexpr(Mode==2) {
+                if(s==0) bars[0].wait(std::move(token));
+                else bars[1].wait(std::move(second));
+            } else {
+                if constexpr(Serial) token=issue(b,map,row+step*T,length,bars[s]);
+                bars[s].wait(std::move(token));
+                if constexpr(Late)
+                    if(step+1<Chunk/T)
+                        token=issue(buf[1-s],map,row+(step+1)*T,length,bars[1-s]);
+            }
         }
         __syncthreads();
         // One dimension per thread. Reduce four 32-wide partial dots per token.
@@ -98,6 +125,14 @@ __global__ void attention(const B* q, const B* h, const B* g, int nh, int ng,
         for(int r=0;r<T;r++) acc+=score[r]*float(b.tile[1][d/T][r][d%T]);
         if constexpr(Mode!=0) tma::fence_proxy_async_shared_cta();
         __syncthreads();
+        // All readers are done with s. Refill it BEFORE waiting on 1-s.
+        if constexpr(Mode==2) {
+            if(issuer && step+2<Chunk/T) {
+                int next=row+(step+2)*T;
+                if(s==0) token=issue(buf[0],map,next,length,bars[0]);
+                else second=issue(buf[1],map,next,length,bars[1]);
+            }
+        }
     }
     float* p=partial+(head*gridDim.x+blockIdx.x)*(D+2);
     p[d]=acc;
@@ -128,23 +163,73 @@ static CUresult encode(CUtensorMap* m,B* ptr,int n) {
 }
 
 #define CHECK(call) do { auto err=(call); if(err!=cudaSuccess) return cudaGetErrorString(err); } while(0)
+// Mode 5 executes the exact same instructions as 3, with unused dynamic
+// shared memory matching the original pipeline's total shared allocation.
+static const char* padding(size_t& bytes) {
+    cudaFuncAttributes serial{}, pipeline{};
+    CHECK(cudaFuncGetAttributes(&serial,attention<3>));
+    CHECK(cudaFuncGetAttributes(&pipeline,attention<4>));
+    if(pipeline.sharedSizeBytes<=serial.sharedSizeBytes) return "unexpected stage sizes";
+    bytes=pipeline.sharedSizeBytes-serial.sharedSizeBytes;
+    return nullptr;
+}
+
+template<int M>
+static const char* resources(int* values,size_t extra=0) {
+    cudaFuncAttributes f{};
+    CHECK(cudaFuncGetAttributes(&f,attention<M>));
+    int blocks=0;
+    CHECK(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&blocks,attention<M>,D,extra));
+    values[0]=f.numRegs;
+    values[1]=int(f.sharedSizeBytes);
+    values[2]=int(extra);
+    values[3]=blocks;
+    return nullptr;
+}
+
+extern "C" const char* describe(int mode,int* values) {
+    size_t extra=0;
+    switch(mode) {
+        case 0: return resources<0>(values);
+        case 1: return resources<1>(values);
+        case 2: return resources<2>(values);
+        case 3: return resources<3>(values);
+        case 4: return resources<4>(values);
+        case 5:
+            if(auto err=padding(extra)) return err;
+            return resources<3>(values,extra);
+        case 6: return resources<6>(values);
+        default: return "invalid mode";
+    }
+}
+
 extern "C" const char* bench(int mode,B* q,B* h,B* g,int nh,int ng,float* tmp,float* out,
                              cudaStream_t stream,int count,float* times) {
-    if(nh<0 || ng<0 || nh+ng<=0 || nh%Chunk || ng%Chunk || mode<0 || mode>2)
+    if(nh<0 || ng<0 || nh+ng<=0 || nh%Chunk || ng%Chunk || mode<0 || mode>6)
         return "invalid placement or mode";
     CUtensorMap hm{},gm{};
     if(mode && ((nh && encode(&hm,h,nh)!=CUDA_SUCCESS) ||
                 (ng && encode(&gm,g,ng)!=CUDA_SUCCESS))) return "tensor map encoding failed";
     int chunks=(nh+ng)/Chunk;
+    size_t extra=0;
+    if(mode==5) {
+        if(auto err=padding(extra)) return err;
+    }
     cudaEvent_t a,b;
     CHECK(cudaEventCreate(&a));
     CHECK(cudaEventCreate(&b));
     for(int i=0;i<count;i++) {
         CHECK(cudaEventRecord(a,stream));
-        #define RUN(M) attention<M><<<dim3(chunks,Heads),D,0,stream>>>(q,h,g,nh,ng,hm,gm,tmp)
-        if(mode==0) RUN(0);
-        else if(mode==1) RUN(1);
-        else RUN(2);
+        #define RUN(M) attention<M><<<dim3(chunks,Heads),D,extra,stream>>>(q,h,g,nh,ng,hm,gm,tmp)
+        switch(mode) {
+            case 0: RUN(0); break;
+            case 1: RUN(1); break;
+            case 2: RUN(2); break;
+            case 3: case 5: RUN(3); break;
+            case 4: RUN(4); break;
+            case 6: RUN(6); break;
+        }
+        #undef RUN
         merge<<<Heads,D,0,stream>>>(tmp,chunks,out);
         CHECK(cudaGetLastError());
         CHECK(cudaEventRecord(b,stream));

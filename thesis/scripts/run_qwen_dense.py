@@ -41,13 +41,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plan", action="store_true")
     parser.add_argument("--smoke", action="store_true")
-    parser.add_argument("--profile", action="store_true", help="Nsight Compute diagnostic, smoke only")
+    parser.add_argument("--profile", action="store_true", help="Nsight Compute with --smoke or --tma-audit")
+    parser.add_argument("--tma-audit", action="store_true",
+                        help="Run 1 only: compare old and revised kernels with matched controls")
     parser.add_argument("--root", type=Path, help="Existing thesis_host_malloc directory")
     args = parser.parse_args()
-    if args.profile and not args.smoke:
-        parser.error("--profile requires --smoke, never use profiled timings for selection")
+    if args.profile and not (args.smoke or args.tma_audit):
+        parser.error("--profile requires --smoke or --tma-audit")
     plan = design(args.smoke)
     plan["profile"] = args.profile
+    plan["kernel_revision"] = "elect-primed-v2"
+    plan["audit"] = args.tma_audit
+    if args.tma_audit:
+        if args.profile:
+            plan.update(lengths=[4096 if args.smoke else 32768], prompts=1, iterations=1)
+        plan["kernels"].extend(["serial_v1", "pipeline_v1", "serial_v1_padded", "pipeline_elect"])
+        plan["placement"] = [0,100]
     print(json.dumps(plan, indent=2), flush=True)
     if args.plan:
         return
@@ -76,6 +85,8 @@ def main():
                            text=True).strip():
             raise RuntimeError("GPU busy. Retry on idle grace2.")
         label = "profile" if args.profile else ("smoke" if args.smoke else "full")
+        if args.tma_audit:
+            label = "audit_" + label
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         out = outputs / "after december" / f"qwen_dense_{label}_{stamp}"
         out.mkdir(parents=True)
@@ -98,10 +109,18 @@ def main():
         logged("capture", [*bind,sys.executable,"-u",src/"capture.py",out,work], out)
         profile = []
         if args.profile:
-            profile = ["ncu", "--kernel-name-base", "demangled", "--kernel-name",
-                       "regex:attention<2>", "--launch-count", "1", "--set", "full",
+            profile = ["ncu", "--kernel-name-base", "demangled", "--set", "full",
                        "--export", str(out / "pipeline")]
+            if args.tma_audit:
+                profile += ["--nvtx", "--nvtx-include", "qwen_audit/",
+                            "--kernel-name", "regex:attention<"]
+            else:
+                profile += ["--kernel-name", "regex:attention<2>", "--launch-count", "1"]
         logged("replay", [*bind,*profile,python,"-u",src/"replay.py",out,work], out, env)
+        if args.profile and not (out / "pipeline.ncu-rep").is_file():
+            raise RuntimeError("No Nsight Compute report produced")
+        if args.tma_audit:
+            (out / "SUCCESS").write_text("profile\n" if args.profile else "audit\n")
         print("Completed:", out, flush=True)
 
 

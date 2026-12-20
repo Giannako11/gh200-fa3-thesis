@@ -26,6 +26,24 @@ lib.bench.argtypes = [I, P, P, P, I, I, P, P, P, I, c.POINTER(c.c_float)]
 lib.bench.restype = c.c_char_p
 rng = random.Random(113)
 names = plan["kernels"]
+lib.describe.argtypes = [I, c.POINTER(I)]
+lib.describe.restype = c.c_char_p
+
+
+def save_resources():
+    props = torch.cuda.get_device_properties(0)
+    with (out / "resources.csv").open("w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["kernel", "registers_per_thread", "static_shared_bytes",
+                         "dynamic_shared_bytes", "max_blocks_per_sm", "theoretical_occupancy_pct"])
+        for mode, name in enumerate(names):
+            vals = (I * 4)()
+            error = lib.describe(mode, vals)
+            if error:
+                raise RuntimeError(error.decode())
+            occupancy = 100 * vals[3] * 128 / props.max_threads_per_multi_processor
+            writer.writerow([name, *vals, occupancy])
+            print(name, "max blocks/SM", vals[3], "theoretical occupancy", occupancy, "%")
 
 
 def reference(q, kv):
@@ -79,7 +97,13 @@ def measure(q, kv, ref, pct, modes, pool):
             torch.testing.assert_close(result, ref, atol=2e-4, rtol=2e-3)
             return list(times)
         execute(plan["warmup"])
-        times = execute(plan["iterations"])
+        if plan["audit"] and plan["profile"]:
+            # Exactly one post-warmup attention launch per mode and placement.
+            # The ncu kernel-name filter excludes merge and the reference checks.
+            with torch.cuda.nvtx.range("qwen_audit"):
+                times = execute(1)
+        else:
+            times = execute(plan["iterations"])
         if not all(math.isfinite(x) and x > 0 for x in times):
             raise RuntimeError("Invalid CUDA timing")
         data[mode] = (times, (result-ref).abs().max().item(), pages, hbm_delta, grace_delta)
@@ -128,7 +152,40 @@ def run(number, kernels, placements):
     return groups
 
 
+def audit_report(groups):
+    # Ratios of paired medians avoid comparing unrelated prompts.
+    checks = [
+        ("v1_pipeline_vs_serial", "pipeline_v1", "serial_v1"),
+        ("padding_only", "serial_v1_padded", "serial_v1"),
+        ("v1_at_equal_shared_bytes", "pipeline_v1", "serial_v1_padded"),
+        ("serial_election_only", "tma_serial", "serial_v1"),
+        ("pipeline_election_only", "pipeline_elect", "pipeline_v1"),
+        ("priming_after_election", "tma_pipeline", "pipeline_elect"),
+        ("pipeline_v2_vs_v1", "tma_pipeline", "pipeline_v1"),
+        ("v2_pipeline_vs_serial", "tma_pipeline", "tma_serial"),
+    ]
+    with (out / "audit.csv").open("w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["tokens", "grace_pct", "comparison", "candidate", "baseline",
+                         "median_paired_latency_change_pct", "candidate_wins", "pairs"])
+        for n in plan["lengths"]:
+            for pct in (0,100):
+                for label, candidate, baseline in checks:
+                    a = groups[n,pct,names.index(candidate)]
+                    b = groups[n,pct,names.index(baseline)]
+                    if len(a) != plan["prompts"] or len(b) != len(a):
+                        raise RuntimeError("Incomplete audit comparison")
+                    changes = [100*(x/y-1) for x,y in zip(a,b)]
+                    writer.writerow([n,pct,label,candidate,baseline,median(changes),
+                                     sum(c<0 for c in changes),len(changes)])
+
+
+save_resources()
 first = run(1, list(range(len(names))), [0,100])
+if plan["audit"]:
+    if not plan["profile"]:
+        audit_report(first)
+    sys.exit(0)
 # Equal weight to each length and placement, independent of absolute latency.
 scores = {name: math.exp(sum(math.log(median(first[n,p,m])/median(first[n,p,0]))
                              for n in plan["lengths"] for p in (0,100))/(2*len(plan["lengths"])))
